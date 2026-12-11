@@ -24,6 +24,10 @@ Extrae toda la carpeta Windows y abre **Simulacro FICCT.exe**. Conserva la carpe
 3. Evacúa por la **salida de emergencia al sur** después de que los escombros cierren la salida principal al este. En el punto de encuentro, espera a quienes te siguen. Para terminar con éxito debes llegar con los tres rescates antes de perder toda la salud o agotar el tiempo.
 4. El extintor está señalizado cerca del pulsador. Puedes controlar con él el foco pequeño del pasillo. El incendio grande continúa activo y requiere cambiar de ruta.
 
+## Ingeniero Kevin
+
+El gato atigrado de la facultad pasea cerca del pulsador de la planta baja. Cuando suena la alarma, va por su cuenta al punto de encuentro con NavMesh. Su estado aparece arriba a la derecha y en los resultados. El maullido es suave y espacial. Se oye al inicio y cuando Kevin empieza a evacuar. Kevin no forma parte del conteo de personas ni de los tres rescates.
+
 ## Dónde está implementado cada requisito
 
 | Requisito | Implementación |
@@ -31,6 +35,7 @@ Extrae toda la carpeta Windows y abre **Simulacro FICCT.exe**. Conserva la carpe
 | Cuatro plantas, aulas, laboratorio, patio, escaleras, colisiones y dos salidas | Escena `Assets/Scenes/FICCT.unity` generada por `Assets/Editor/GeneradorFicct.cs`. Las escaleras tienen peldaños visibles y una superficie continua de colisión. |
 | Primera persona y agachado | `Assets/Scripts/ControladorPrimeraPersona.cs` conserva el CharacterController y amplía altura, cámara y controles. |
 | 24 NPC autónomos y 3 personas que necesitan ayuda | `Assets/Scripts/FICCT/PersonaFicct.cs`, `Assets/Editor/GeneradorFicct.Actores.cs` y `Assets/FICCT/Navegacion.asset`. Lucía permanece desorientada hasta la interacción. |
+| Mascota de la FICCT | `GeneradorFicct.Kevin.cs` modela el gato en 3D. `IngenieroKevin.cs` anima su marcha y coordina la evacuación al patio. |
 | Alarma, ayuda con E y registro de rescate | `InteractorJugador.cs`, `InteraccionFicct.cs` y `SimulacroFicct.cs`. La llegada al patio se registra una vez por persona. |
 | Extintor con rayo y partículas | `SimulacroFicct.cs` calcula el impacto, comprueba obstrucciones y controla la carga. `Fuego.cs` define los focos apagables. |
 | Crecimiento, propagación y humo | `Assets/Scripts/FICCT/Fuego.cs` conserva el prefab de fuego de clase y añade crecimiento, exposición y extinción. `SimulacroFicct.cs` enciende nuevos focos con retrasos por zona. |
@@ -53,3 +58,5 @@ El ejecutable completó la prueba de éxito con 3 rescates, 27 personas en el pa
 ## Créditos
 
 El tutorial del docente aporta el controlador en primera persona, el sistema de interacción, el bloqueo de ruta, el Shader Graph, la alarma y la escena de clase. Se reutilizaron también el prefab, las partículas, los materiales y el audio del fuego de la copia local de clase. El mobiliario, la arquitectura y los personajes del parcial se generan en el proyecto.
+
+El maullido de Kevin se adaptó a mono, con filtro de graves y fundidos, a partir de una grabación CC0 de George Miquilena. [Grabación original](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

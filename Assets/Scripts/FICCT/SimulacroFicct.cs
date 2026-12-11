@@ -10,6 +10,8 @@ public sealed class SimulacroFicct : MonoBehaviour
     public Camera vista;
     public Fuego[] focos;
     public PersonaFicct[] personas;
+    public IngenieroKevin kevin;
+    public TMP_Text estadoKevin;
     public BloqueoRuta bloqueo;
     public SenalEstado senalPrincipal;
     public SenalEstado[] senalesAlternas;
@@ -222,6 +224,8 @@ public sealed class SimulacroFicct : MonoBehaviour
         }
     }
 
+    string EstadoKevin => kevin.ASalvo ? "A salvo en el patio" : Emergencia ? "En camino al patio" : "Mascota de la FICCT";
+
     void RefrescarHUD()
     {
         estado.text = Emergencia ? $"EMERGENCIA   {Tiempo:000} s" : "FICCT   /   MODO NORMAL";
@@ -232,6 +236,8 @@ public sealed class SimulacroFicct : MonoBehaviour
         salud.text = $"SALUD  {Vida:0}%";
         herramienta.text = Equipado ? $"EXTINTOR  {Carga:0}%\nClic izq.  ·  Rociar" : "E  ·  Interactuar\nC  ·  Agacharse";
         barra.fillAmount = Vida / 100f;
+        if (kevin != null && estadoKevin != null)
+            estadoKevin.text = $"<b>Ingeniero Kevin</b>\n{EstadoKevin}";
         if (Time.time > avisoHasta) aviso.text = "";
     }
 
@@ -249,7 +255,8 @@ public sealed class SimulacroFicct : MonoBehaviour
             $"{motivo}\n\nTiempo  {Tiempo:0.0} s     |     Salud  {Vida:0}%\n" +
             $"Personas en el patio  {Evacuadas}/{personas.Length}     |     Rescates  {Rescatadas}/3\n" +
             $"Pulsador  ACTIVADO     |     Misión de rescate  {(Rescatadas >= 3 ? "CUMPLIDA" : "PENDIENTE")}\n" +
-            $"Focos pequeños controlados  {Apagados}\n\nR   Reiniciar simulacro";
+            $"Focos pequeños controlados  {Apagados}" +
+            (kevin != null ? $"\nIngeniero Kevin  ·  {EstadoKevin}" : "") + "\n\nR   Reiniciar simulacro";
         Debug.Log($"[FICCT] Resultado: éxito={Exito}; tiempo={Tiempo:F1}; rescates={Rescatadas}; patio={Evacuadas}; extintor={Apagados}");
     }
 }

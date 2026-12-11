@@ -325,6 +325,7 @@ public sealed partial class GeneradorFicct
         simulacro.informe=TextoHUD(informe.transform,"Balance de la partida",centro,Vector2.zero,new Vector2(668,368),22,Color.white,TextAlignmentOptions.Center);
         simulacro.panelResultados=informe.gameObject;
         informe.gameObject.SetActive(false);
+        CrearKevin(canvas);
     }
 
     static RectTransform Rectangulo(Transform p,string nombre,Vector2 ancla,Vector2 posicion,Vector2 tamano)

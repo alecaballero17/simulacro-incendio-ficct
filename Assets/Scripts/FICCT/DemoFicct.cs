@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.AI;
+using Unity.Collections;
 
 public sealed class DemoFicct : MonoBehaviour
 {
@@ -24,6 +25,8 @@ public sealed class DemoFicct : MonoBehaviour
     bool grabando;
     string directorio;
     int fotograma;
+    FileStream audioGrabado;
+    int canalesGrabacion;
     Vector3 direccion;
     Vector3 mira;
     bool agachado;
@@ -45,6 +48,9 @@ public sealed class DemoFicct : MonoBehaviour
             directorio = Path.GetFullPath(args[captura + 1]);
             Directory.CreateDirectory(directorio);
             grabando = true;
+            Application.targetFrameRate = 20;
+            Time.captureFramerate = 20;
+            AbrirAudio();
             StartCoroutine(Grabar());
         }
 
@@ -53,6 +59,14 @@ public sealed class DemoFicct : MonoBehaviour
         foreach (var persona in simulacro.personas)
             if (!persona.Agente.isOnNavMesh) { Fallar("Agente fuera del NavMesh: " + persona.name); yield break; }
 
+        var kevin = simulacro.kevin;
+        if (kevin == null || kevin.DistanciaRecorrida < .15f)
+        {
+            Fallar("El Ingeniero Kevin no se movió antes de la alarma.");
+            yield break;
+        }
+        Debug.Log("[FICCT][PRUEBA] Kevin paseó antes de la alarma.");
+
         Vector3 origenRuta = new Vector3(8f, .02f, 0f);
         Vector3 destinoRuta = new Vector3(14f, .02f, 0f);
         float rutaNormal = LargoRuta(origenRuta, destinoRuta);
@@ -60,8 +74,10 @@ public sealed class DemoFicct : MonoBehaviour
 
         if (!prueba && !falloEsperado)
         {
-            simulacro.Avisar("Recorre el edificio. El pulsador rojo está en el pasillo de la planta baja.");
-            yield return Pausa(4f);
+            simulacro.Avisar("Ingeniero Kevin · Mascota de la FICCT");
+            agachado = true;
+            yield return MirarKevin(3.5f);
+            agachado = false;
         }
         yield return Usar(alarma, EnPlantaBaja(alarma.transform.position + Vector3.forward * 1.55f), alarma.transform.position);
         if (fallo) yield break;
@@ -76,6 +92,8 @@ public sealed class DemoFicct : MonoBehaviour
             else Fallar("El simulacro no informó el fracaso esperado.");
             yield break;
         }
+
+        if (!prueba) yield return MirarKevin(2.2f);
 
         yield return Usar(extintor, EnPlantaBaja(extintor.transform.position + Vector3.forward * 1.38f), extintor.transform.position);
         if (fallo) yield break;
@@ -135,11 +153,24 @@ public sealed class DemoFicct : MonoBehaviour
             yield break;
         }
 
+        if (!kevin.Evacuando || !kevin.ASalvo || kevin.DistanciaRecorrida < 10f)
+        {
+            Fallar("El Ingeniero Kevin no completó por su cuenta el recorrido al patio.");
+            yield break;
+        }
+        if (kevin.Maullidos != 2)
+        {
+            Fallar($"Se esperaban dos maullidos de Kevin. Registrados: {kevin.Maullidos}.");
+            yield break;
+        }
+
+        Debug.Log($"[FICCT][PRUEBA] Kevin a salvo en el patio; recorrió {kevin.DistanciaRecorrida:F1} m y maulló dos veces.");
+
         Debug.Log($"[FICCT][PRUEBA] Partida completa: {simulacro.Rescatadas} rescates, {simulacro.Evacuadas} personas en el patio, {simulacro.Apagados} foco apagado.");
         if (prueba) { Salir("Verificación completa.", 0); yield break; }
 
-        while (Time.unscaledTime < 126f) yield return null;
-        yield return new WaitForSecondsRealtime(4f);
+        while (Time.time < 126f) yield return null;
+        yield return new WaitForSeconds(4f);
         Salir("Demostración completa.", 0);
     }
 
@@ -166,6 +197,16 @@ public sealed class DemoFicct : MonoBehaviour
         yield return Mirar(blanco, .72f);
         if (!simulacro.interactor.IntentarUsar(objetivo))
             Fallar($"No se pudo usar {objetivo.name} desde {simulacro.Jugador.position}.");
+    }
+
+    IEnumerator MirarKevin(float segundos)
+    {
+        float fin = Time.time + segundos;
+        while (Time.time < fin)
+        {
+            mira = simulacro.kevin.transform.position + Vector3.up * .58f - simulacro.vista.transform.position;
+            yield return null;
+        }
     }
 
     IEnumerator Mirar(Vector3 blanco, float segundos)
@@ -245,13 +286,47 @@ public sealed class DemoFicct : MonoBehaviour
     IEnumerator Grabar()
     {
         var fin = new WaitForEndOfFrame();
-        var pausa = new WaitForSecondsRealtime(1f/20f);
         while (grabando)
         {
             yield return fin;
             ScreenCapture.CaptureScreenshot(Path.Combine(directorio,$"ficct-{fotograma++:00000}.png"));
-            yield return pausa;
+            if (audioGrabado != null) GrabarAudio();
         }
+    }
+
+    void AbrirAudio()
+    {
+        var configuracion = AudioSettings.GetConfiguration();
+        canalesGrabacion = configuracion.speakerMode switch
+        {
+            AudioSpeakerMode.Mono => 1,
+            AudioSpeakerMode.Quad => 4,
+            AudioSpeakerMode.Surround => 5,
+            AudioSpeakerMode.Mode5point1 => 6,
+            AudioSpeakerMode.Mode7point1 => 8,
+            _ => 2
+        };
+        if (!AudioRenderer.Start()) return;
+        audioGrabado = File.Create(Path.Combine(directorio, "audio.f32le"));
+        File.WriteAllLines(Path.Combine(directorio, "audio-formato.txt"),
+            new[] { configuracion.sampleRate.ToString(), canalesGrabacion.ToString() });
+    }
+
+    void GrabarAudio()
+    {
+        int cantidad = AudioRenderer.GetSampleCountForCaptureFrame() * canalesGrabacion;
+        using var muestras = new NativeArray<float>(cantidad, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
+        if (AudioRenderer.Render(muestras) && cantidad > 0)
+            audioGrabado.Write(muestras.Reinterpret<byte>(sizeof(float)).ToArray());
+    }
+
+    void CerrarGrabacion()
+    {
+        grabando = false;
+        if (audioGrabado == null) return;
+        audioGrabado.Dispose();
+        audioGrabado = null;
+        AudioRenderer.Stop();
     }
 
     void Fallar(string mensaje)
@@ -263,13 +338,14 @@ public sealed class DemoFicct : MonoBehaviour
 
     void Salir(string mensaje,int resultado)
     {
-        grabando = false;
+        CerrarGrabacion();
         Debug.Log("[FICCT] " + mensaje);
         Application.Quit(resultado);
     }
 
     void OnDestroy()
     {
+        CerrarGrabacion();
         Conduce = false;
         Rociar = false;
     }
