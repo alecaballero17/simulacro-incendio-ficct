@@ -1,0 +1,256 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using TMPro;
+
+public sealed class SimulacroFicct : MonoBehaviour
+{
+    public ControladorPrimeraPersona controlador;
+    public InteractorJugador interactor;
+    public Camera vista;
+    public Fuego[] focos;
+    public PersonaFicct[] personas;
+    public BloqueoRuta bloqueo;
+    public SenalEstado senalPrincipal;
+    public SenalEstado[] senalesAlternas;
+    public Light[] lucesNormales;
+    public Light[] lucesEmergencia;
+    public Light sol;
+    public AudioSource alarma;
+    public ParticleSystem chorro;
+    public GameObject extintorMano;
+    public Transform patio;
+    public Vector3 semiextensionPatio = new Vector3(4.5f, 2f, 3f);
+    public float limite = 260f;
+    public float cierreEn = 19f;
+    public TMP_Text estado;
+    public TMP_Text objetivos;
+    public TMP_Text aviso;
+    public TMP_Text salud;
+    public TMP_Text herramienta;
+    public TMP_Text informe;
+    public GameObject panelResultados;
+    public GameObject reticula;
+    public UnityEngine.UI.Image barra;
+    public UnityEngine.UI.Image overlayHumo;
+
+    public bool Emergencia { get; private set; }
+    public bool Terminado { get; private set; }
+    public bool Exito { get; private set; }
+    public bool RutaCerrada { get; private set; }
+    public bool Equipado { get; private set; }
+    public int Rescatadas { get; private set; }
+    public int Evacuadas { get; private set; }
+    public int Apagados { get; private set; }
+    public float Tiempo { get; private set; }
+    public float Vida { get; private set; } = 100f;
+    public float Carga { get; private set; } = 100f;
+    public Transform Jugador => controlador.transform;
+
+    float avisoHasta;
+    float esperaPatio;
+    float enfriamiento;
+    Fuego focoRociado;
+
+    void Start()
+    {
+        panelResultados.SetActive(false);
+        extintorMano.SetActive(false);
+        senalPrincipal.MostrarNormal("SALIDA PRINCIPAL");
+        foreach (var senal in senalesAlternas) senal.MostrarNormal("RUTA DE EMERGENCIA");
+        Avisar("Localiza el pulsador rojo. Inspecciona las rutas antes de activar la alarma.");
+        RefrescarHUD();
+    }
+
+    public void IniciarEmergencia()
+    {
+        if (Emergencia || Terminado) return;
+        Emergencia = true;
+        alarma.Play();
+        sol.intensity *= 0.7f;
+        foreach (var luz in lucesNormales) luz.enabled = false;
+        foreach (var luz in lucesEmergencia) luz.enabled = true;
+        senalPrincipal.MostrarEmergencia("EVACUAR");
+        foreach (var senal in senalesAlternas) senal.MostrarEmergencia("SIGUE LA RUTA VERDE");
+        foreach (var persona in personas) persona.Alarma();
+        Avisar("Alarma activada. Rescata a tres personas y llega al patio.");
+        Debug.Log("[FICCT] Alarma activada");
+    }
+
+    public void RecogerExtintor()
+    {
+        Equipado = true;
+        extintorMano.SetActive(true);
+        Avisar("Extintor equipado. Mantén clic izquierdo apuntando a un foco pequeño.");
+    }
+
+    public void RegistrarLlegada(PersonaFicct persona)
+    {
+        Evacuadas++;
+        if (!persona.Guiada) return;
+        Rescatadas++;
+        Avisar($"{persona.nombreVisible} llegó al patio. Rescates {Rescatadas}/3.");
+        Debug.Log($"[FICCT] Rescate {Rescatadas}: {persona.nombreVisible}");
+    }
+
+    public bool DentroDelPatio(Vector3 posicion)
+    {
+        Vector3 d = posicion - patio.position;
+        return Mathf.Abs(d.x) <= semiextensionPatio.x &&
+            Mathf.Abs(d.y) <= semiextensionPatio.y &&
+            Mathf.Abs(d.z) <= semiextensionPatio.z;
+    }
+
+    public void Avisar(string mensaje)
+    {
+        aviso.text = mensaje;
+        avisoHasta = Time.time + 5.5f;
+    }
+
+    void Update()
+    {
+        if (Terminado)
+        {
+            if (Keyboard.current?.rKey.wasPressedThisFrame == true)
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            return;
+        }
+
+        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+        {
+            if (Application.isEditor) Cursor.lockState = CursorLockMode.None;
+            else Application.Quit();
+        }
+
+        if (Equipado)
+        {
+            UsarExtintor(Mouse.current?.leftButton.isPressed == true || DemoFicct.Rociar);
+        }
+
+        if (Emergencia) ActualizarEmergencia();
+        RefrescarHUD();
+    }
+
+    void ActualizarEmergencia()
+    {
+        Tiempo += Time.deltaTime;
+        if (!RutaCerrada && Tiempo >= cierreEn)
+        {
+            RutaCerrada = true;
+            bloqueo.Bloquear();
+            senalPrincipal.MostrarCerrada();
+            Avisar("Salida principal bloqueada. Usa la salida de emergencia al sur.");
+            Debug.Log("[FICCT] Ruta principal cerrada");
+        }
+
+        foreach (var luz in lucesEmergencia)
+            luz.intensity = 4.0f + Mathf.PingPong(Time.time * 2.3f, 1f) * 1.8f;
+
+        float exposicion = 0f;
+        foreach (var foco in focos)
+        {
+            if (Tiempo >= foco.retraso) foco.Encender();
+            exposicion = Mathf.Max(exposicion, foco.Exposicion(Jugador.position, controlador.Agachado));
+        }
+
+        Vida = Mathf.Max(0f, Vida - exposicion * Time.deltaTime);
+        overlayHumo.color = new Color(0.34f, 0.22f, 0.16f, Mathf.MoveTowards(
+            overlayHumo.color.a, exposicion > 0 ? 0.27f : 0f, Time.deltaTime * 0.55f));
+
+        if (Vida <= 0f) { Terminar(false, "La exposición al humo y al fuego agotó tu salud."); return; }
+        if (Tiempo >= limite) { Terminar(false, "Se agotó el tiempo de evacuación."); return; }
+
+        if (!DentroDelPatio(Jugador.position))
+        {
+            esperaPatio = 0f;
+            return;
+        }
+
+        if (Rescatadas >= 3) { Terminar(true, "Llegaste al punto de encuentro con las tres personas."); return; }
+        int guiadas = 0;
+        foreach (var persona in personas)
+            if (persona.Guiada) guiadas++;
+        if (guiadas == 3)
+        {
+            if (esperaPatio == 0f) Avisar("Espera en el patio a que lleguen las personas que te siguen.");
+            esperaPatio += Time.deltaTime;
+        }
+        else
+        {
+            esperaPatio += Time.deltaTime;
+            if (esperaPatio >= 3f) Terminar(false, "Llegaste al patio sin guiar a las tres personas.");
+        }
+    }
+
+    void UsarExtintor(bool disparar)
+    {
+        if (!disparar || Carga <= 0f)
+        {
+            if (chorro.isEmitting) chorro.Stop();
+            focoRociado = null;
+            enfriamiento = 0f;
+            return;
+        }
+
+        if (!chorro.isEmitting) chorro.Play();
+        Carga = Mathf.Max(0f, Carga - 9f * Time.deltaTime);
+        Fuego foco = null;
+        Ray rayo = new Ray(vista.transform.position, vista.transform.forward);
+        foreach (var impacto in Physics.RaycastAll(rayo, 5f, ~0, QueryTriggerInteraction.Collide))
+        {
+            var candidato = impacto.collider.GetComponentInParent<Fuego>();
+            if (candidato == null || !candidato.Encendido) continue;
+            if (Physics.Raycast(rayo, impacto.distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+            foco = candidato;
+            break;
+        }
+
+        if (foco != focoRociado)
+        {
+            focoRociado = foco;
+            enfriamiento = 0f;
+            if (foco != null && foco.grande) Avisar("Fuego grande. Busca otra ruta y evacúa.");
+        }
+
+        if (foco == null || foco.grande) return;
+        enfriamiento += Time.deltaTime;
+        if (enfriamiento >= 1.05f && foco.Apagar())
+        {
+            Apagados++;
+            Avisar("Foco pequeño controlado.");
+            Debug.Log("[FICCT] Foco pequeño apagado");
+        }
+    }
+
+    void RefrescarHUD()
+    {
+        estado.text = Emergencia ? $"EMERGENCIA   {Tiempo:000} s" : "FICCT   /   MODO NORMAL";
+        objetivos.text = Emergencia
+            ? $"Rescates {Rescatadas}/3    •    Patio {Evacuadas}/{personas.Length}\n" +
+                (RutaCerrada ? "SALIDA DE EMERGENCIA  ·  SUR" : "Sigue la señalización hacia el patio")
+            : "Misión 1  ·  Activa el pulsador rojo\nMisión 2  ·  Guía a las tres personas al patio";
+        salud.text = $"SALUD  {Vida:0}%";
+        herramienta.text = Equipado ? $"EXTINTOR  {Carga:0}%\nClic izq.  ·  Rociar" : "E  ·  Interactuar\nC  ·  Agacharse";
+        barra.fillAmount = Vida / 100f;
+        if (Time.time > avisoHasta) aviso.text = "";
+    }
+
+    void Terminar(bool exito, string motivo)
+    {
+        Terminado = true;
+        Exito = exito;
+        alarma.Stop();
+        chorro.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        controlador.enabled = false;
+        interactor.enabled = false;
+        reticula.SetActive(false);
+        panelResultados.SetActive(true);
+        informe.text = $"<size=155%><b>{(exito ? "EVACUACIÓN COMPLETADA" : "EVACUACIÓN INCOMPLETA")}</b></size>\n\n" +
+            $"{motivo}\n\nTiempo  {Tiempo:0.0} s     |     Salud  {Vida:0}%\n" +
+            $"Personas en el patio  {Evacuadas}/{personas.Length}     |     Rescates  {Rescatadas}/3\n" +
+            $"Pulsador  ACTIVADO     |     Misión de rescate  {(Rescatadas >= 3 ? "CUMPLIDA" : "PENDIENTE")}\n" +
+            $"Focos pequeños controlados  {Apagados}\n\nR   Reiniciar simulacro";
+        Debug.Log($"[FICCT] Resultado: éxito={Exito}; tiempo={Tiempo:F1}; rescates={Rescatadas}; patio={Evacuadas}; extintor={Apagados}");
+    }
+}
+

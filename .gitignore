@@ -142,3 +142,9 @@ crashlytics-build.properties
 
 # Profiler captures saved by the Profiler window
 /ProfilerCaptures/
+
+# Archivos locales del sistema y del editor
+.DS_Store
+/.vscode/
+/~/
+/Entregables/

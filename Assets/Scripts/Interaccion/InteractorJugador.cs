@@ -27,12 +27,7 @@ public class InteractorJugador : MonoBehaviour
 
     void Update()
     {
-        IInteractuable objetivo = null;
-        Ray rayo = new Ray(camara.transform.position, camara.transform.forward);
-        if (Physics.Raycast(rayo, out RaycastHit golpe, alcance, capas, QueryTriggerInteraction.Ignore))
-        {
-            objetivo = golpe.collider.GetComponentInParent<IInteractuable>();
-        }
+        IInteractuable objetivo = Detectar();
 
         if (objetivo == null)
         {
@@ -46,5 +41,20 @@ public class InteractorJugador : MonoBehaviour
         {
             objetivo.Interactuar();
         }
+    }
+
+    IInteractuable Detectar()
+    {
+        var rayo = new Ray(camara.transform.position, camara.transform.forward);
+        return Physics.Raycast(rayo, out var golpe, alcance, capas, QueryTriggerInteraction.Ignore)
+            ? golpe.collider.GetComponentInParent<IInteractuable>()
+            : null;
+    }
+
+    public bool IntentarUsar(IInteractuable esperado)
+    {
+        if (Detectar() != esperado || !esperado.PuedeInteractuar) return false;
+        esperado.Interactuar();
+        return true;
     }
 }

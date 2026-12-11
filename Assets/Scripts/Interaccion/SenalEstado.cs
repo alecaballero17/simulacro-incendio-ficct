@@ -30,6 +30,16 @@ public class SenalEstado : MonoBehaviour
         Aplicar(colorLibre, 0f, "PASO LIBRE");
     }
 
+    public void MostrarNormal(string mensaje)
+    {
+        Aplicar(new Color(0.04f, 0.39f, 0.36f), 0f, mensaje);
+    }
+
+    public void MostrarEmergencia(string mensaje)
+    {
+        Aplicar(colorLibre, 0.7f, mensaje);
+    }
+
     void Aplicar(Color color, float pulso, string mensaje)
     {
         panel.GetPropertyBlock(bloque);
