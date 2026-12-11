@@ -29,6 +29,11 @@ public sealed class PersonaFicct : MonoBehaviour
         reposo = cuerpo.localPosition;
     }
 
+    void Start()
+    {
+        Agente.enabled = true;
+    }
+
     public void Guiar()
     {
         if (EnPatio || Guiada) return;

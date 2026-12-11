@@ -213,6 +213,7 @@ public sealed partial class GeneradorFicct
         inicio=Muestra(inicio);
         var persona=Grupo(nombre,gente,inicio);
         var agente=persona.gameObject.AddComponent<NavMeshAgent>();
+        agente.enabled=false;
         agente.radius=.24f;
         agente.height=1.72f;
         agente.acceleration=10f;

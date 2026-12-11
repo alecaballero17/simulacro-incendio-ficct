@@ -63,7 +63,7 @@ public sealed class DemoFicct : MonoBehaviour
             simulacro.Avisar("Recorre el edificio. El pulsador rojo está en el pasillo de la planta baja.");
             yield return Pausa(4f);
         }
-        yield return Usar(alarma, alarma.transform.position + Vector3.forward * 1.55f, alarma.transform.position);
+        yield return Usar(alarma, EnPlantaBaja(alarma.transform.position + Vector3.forward * 1.55f), alarma.transform.position);
         if (fallo) yield break;
         if (!simulacro.Emergencia) { Fallar("El pulsador no inició la emergencia."); yield break; }
 
@@ -77,7 +77,7 @@ public sealed class DemoFicct : MonoBehaviour
             yield break;
         }
 
-        yield return Usar(extintor, extintor.transform.position + Vector3.forward * 1.38f, extintor.transform.position);
+        yield return Usar(extintor, EnPlantaBaja(extintor.transform.position + Vector3.forward * 1.38f), extintor.transform.position);
         if (fallo) yield break;
         yield return Ir(apoyoExtintor);
         if (fallo) yield break;
@@ -142,6 +142,8 @@ public sealed class DemoFicct : MonoBehaviour
         yield return new WaitForSecondsRealtime(4f);
         Salir("Demostración completa.", 0);
     }
+
+    static Vector3 EnPlantaBaja(Vector3 p) => new Vector3(p.x, .04f, p.z);
 
     void RunInBackground()
     {
