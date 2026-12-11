@@ -9980,7 +9980,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 7707319618119388769}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8203f612f501546f7932d6a3bdcc8670, type: 3}
+  m_Script: {fileID: 11500000, guid: c59bcadb2b337da46a925abf504ac865, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fuego
   llamas: {fileID: 8917790097238477210}
