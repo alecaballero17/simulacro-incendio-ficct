@@ -15,6 +15,8 @@ public sealed class PersonaFicct : MonoBehaviour
     public Vector3 plazaPatio;
     public float velocidad;
 
+    public AuxilioFicct Auxilio { get; set; }
+
     public bool Guiada { get; private set; }
     public bool EnPatio { get; private set; }
     public NavMeshAgent Agente { get; private set; }
@@ -25,6 +27,7 @@ public sealed class PersonaFicct : MonoBehaviour
     void Awake()
     {
         Agente = GetComponent<NavMeshAgent>();
+        Auxilio = GetComponent<AuxilioFicct>();
         Agente.speed = velocidad;
         reposo = cuerpo.localPosition;
     }
@@ -45,7 +48,7 @@ public sealed class PersonaFicct : MonoBehaviour
 
     void Update()
     {
-        if (!Agente.isOnNavMesh || simulacro.Terminado) return;
+        if (!Agente.isOnNavMesh || simulacro.Terminado || necesitaAyuda && !Guiada) return;
         float marcha = Agente.velocity.magnitude;
         float paso = Mathf.Sin(Time.time * 11f + Agente.avoidancePriority);
         cuerpo.localPosition = reposo + Vector3.up * (Mathf.Abs(paso) * Mathf.Min(marcha, 3f) * 0.018f);

@@ -244,8 +244,7 @@ public sealed partial class GeneradorFicct
             interactuar.simulacro=simulacro;
             interactuar.accion=InteraccionFicct.Accion.Rescate;
             interactuar.persona=comportamiento;
-            Placa(persona,desorientada?"LUCÍA  /  DESORIENTADA":$"{nombre.ToUpperInvariant()}  /  AYUDA",
-                inicio+new Vector3(0,1.93f,.09f),1.68f,.24f,inicio.z<0?180:0,rojo);
+
         }
 
         string[] ropaColores={"#2D5069","#BC6941","#704E72","#507751","#205F67","#A1743F"};
@@ -320,11 +319,6 @@ public sealed partial class GeneradorFicct
         var ayuda=mensaje.gameObject.AddComponent<IndicacionHUD>();
         Asignar(ayuda,"texto",mensaje);
         Asignar(simulacro.interactor,"indicacion",ayuda);
-        var informe=Imagen(canvas.transform,"Resultados",centro,Vector2.zero,new Vector2(730,420),fondo);
-        Imagen(informe.transform,"Encabezado",new Vector2(.5f,1),new Vector2(0,-3),new Vector2(730,6),Hex("#53BAA5"));
-        simulacro.informe=TextoHUD(informe.transform,"Balance de la partida",centro,Vector2.zero,new Vector2(668,368),22,Color.white,TextAlignmentOptions.Center);
-        simulacro.panelResultados=informe.gameObject;
-        informe.gameObject.SetActive(false);
         CrearKevin(canvas);
     }
 

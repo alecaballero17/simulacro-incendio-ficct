@@ -131,10 +131,16 @@ public sealed class DemoFicct : MonoBehaviour
         {
             Vector3 p = persona.transform.position;
             Vector3 acceso = p + Vector3.back * Mathf.Sign(p.z) * 1.36f;
-            yield return Usar(persona.GetComponent<InteraccionFicct>(), acceso, p + Vector3.up * 1.13f);
+            yield return Usar(persona.GetComponent<InteraccionFicct>(), acceso, p + Vector3.up * .85f);
             if (fallo) yield break;
             Debug.Log("[FICCT][PRUEBA] Interacción de rescate: " + persona.nombreVisible);
-            if (!prueba) yield return Pausa(3.4f);
+            yield return new WaitUntil(() => persona.Guiada || simulacro.Terminado);
+            if (!persona.Guiada || !persona.Auxilio.Atendida)
+            {
+                Fallar("No se completó la entrega del botiquín a " + persona.nombreVisible);
+                yield break;
+            }
+            if (!prueba) yield return Pausa(2.15f);
         }
 
         yield return Ir(puntoSalida);
@@ -147,7 +153,7 @@ public sealed class DemoFicct : MonoBehaviour
             mira = new Vector3(0, .04f, 1);
             yield return null;
         }
-        if (!simulacro.Exito || simulacro.Rescatadas != 3)
+        if (!simulacro.Exito || simulacro.Rescatadas != 3 || simulacro.Atendidas != 3)
         {
             Fallar($"El resultado esperado era éxito con 3 rescates. Rescates reales: {simulacro.Rescatadas}.");
             yield break;

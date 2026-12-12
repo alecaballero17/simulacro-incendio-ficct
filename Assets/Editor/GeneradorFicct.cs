@@ -99,11 +99,13 @@ public sealed partial class GeneradorFicct
         CubrirEdificio();
         CrearJardin();
         Salidas();
+        ProtegerEscaleras(edificio);
         HornearNavegacion();
         CrearJugador();
         PrepararEmergencia();
         CrearPersonas();
         CrearHUD();
+        AplicarMejoras();
         simulacro.lucesNormales = normales.ToArray();
         simulacro.lucesEmergencia = emergencia.ToArray();
         simulacro.senalesAlternas = alternas.ToArray();
@@ -414,9 +416,9 @@ public sealed partial class GeneradorFicct
         Cubo(puerta.transform, "Manija", new Vector3(-4.67f,1.0f,-8.72f), new Vector3(.16f,.055f,.12f), claro,false);
     }
 
-    void HornearNavegacion()
+    void HornearNavegacion(NavMeshSurface datos = null)
     {
-        var datos = new GameObject("NavMesh · Cuatro niveles").AddComponent<NavMeshSurface>();
+        if (datos == null) datos = new GameObject("NavMesh · Cuatro niveles").AddComponent<NavMeshSurface>();
         datos.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         datos.layerMask = 1;
         datos.overrideVoxelSize = true;

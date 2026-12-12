@@ -30,13 +30,15 @@ public sealed class SimulacroFicct : MonoBehaviour
     public TMP_Text aviso;
     public TMP_Text salud;
     public TMP_Text herramienta;
-    public TMP_Text informe;
-    public GameObject panelResultados;
+    public ResultadosFicct panelResultados;
+    public Transform botiquin;
     public GameObject reticula;
     public UnityEngine.UI.Image barra;
     public UnityEngine.UI.Image overlayHumo;
 
     public bool Emergencia { get; private set; }
+    public bool Atendiendo { get; private set; }
+    public int Atendidas { get; private set; }
     public bool Terminado { get; private set; }
     public bool Exito { get; private set; }
     public bool RutaCerrada { get; private set; }
@@ -56,7 +58,7 @@ public sealed class SimulacroFicct : MonoBehaviour
 
     void Start()
     {
-        panelResultados.SetActive(false);
+        panelResultados.gameObject.SetActive(false);
         extintorMano.SetActive(false);
         senalPrincipal.MostrarNormal("SALIDA PRINCIPAL");
         foreach (var senal in senalesAlternas) senal.MostrarNormal("RUTA DE EMERGENCIA");
@@ -84,6 +86,23 @@ public sealed class SimulacroFicct : MonoBehaviour
         Equipado = true;
         extintorMano.SetActive(true);
         Avisar("Extintor equipado. Mantén clic izquierdo apuntando a un foco pequeño.");
+    }
+
+    public bool PuedeAtender(PersonaFicct persona) =>
+        Emergencia && !Terminado && !Atendiendo && !persona.Auxilio.Atendida;
+
+    public void Atender(PersonaFicct persona)
+    {
+        if (PuedeAtender(persona)) StartCoroutine(EntregarBotiquin(persona));
+    }
+
+    System.Collections.IEnumerator EntregarBotiquin(PersonaFicct persona)
+    {
+        Atendiendo = true;
+        Avisar($"Entregando un botiquín a {persona.nombreVisible}…");
+        yield return persona.Auxilio.RecibirBotiquin(botiquin, vista);
+        Atendidas++;
+        Atendiendo = false;
     }
 
     public void RegistrarLlegada(PersonaFicct persona)
@@ -250,13 +269,7 @@ public sealed class SimulacroFicct : MonoBehaviour
         controlador.enabled = false;
         interactor.enabled = false;
         reticula.SetActive(false);
-        panelResultados.SetActive(true);
-        informe.text = $"<size=155%><b>{(exito ? "EVACUACIÓN COMPLETADA" : "EVACUACIÓN INCOMPLETA")}</b></size>\n\n" +
-            $"{motivo}\n\nTiempo  {Tiempo:0.0} s     |     Salud  {Vida:0}%\n" +
-            $"Personas en el patio  {Evacuadas}/{personas.Length}     |     Rescates  {Rescatadas}/3\n" +
-            $"Pulsador  ACTIVADO     |     Misión de rescate  {(Rescatadas >= 3 ? "CUMPLIDA" : "PENDIENTE")}\n" +
-            $"Focos pequeños controlados  {Apagados}" +
-            (kevin != null ? $"\nIngeniero Kevin  ·  {EstadoKevin}" : "") + "\n\nR   Reiniciar simulacro";
+        panelResultados.Mostrar(this, motivo, kevin == null ? "—" : EstadoKevin);
         Debug.Log($"[FICCT] Resultado: éxito={Exito}; tiempo={Tiempo:F1}; rescates={Rescatadas}; patio={Evacuadas}; extintor={Apagados}");
     }
 }

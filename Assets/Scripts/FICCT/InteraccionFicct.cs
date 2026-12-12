@@ -12,18 +12,19 @@ public sealed class InteraccionFicct : Interactuable
     {
         Accion.Alarma => "E  Activar alarma",
         Accion.Extintor => "E  Recoger extintor",
-        _ => $"E  Guiar a {persona.nombreVisible}"
+        _ => $"E  Entregar botiquín a {persona.nombreVisible}"
     };
 
     public override bool PuedeInteractuar => accion switch
     {
         Accion.Alarma => !simulacro.Emergencia,
         Accion.Extintor => !simulacro.Equipado,
-        _ => simulacro.Emergencia && !persona.Guiada && !persona.EnPatio
+        _ => simulacro.PuedeAtender(persona)
     };
 
     public override string MotivoBloqueo => accion == Accion.Rescate
-        ? (persona.Guiada ? $"{persona.nombreVisible} te está siguiendo" : "Activa primero la alarma")
+        ? (persona.Guiada ? $"{persona.nombreVisible} te está siguiendo" :
+            simulacro.Atendiendo ? "Entregando botiquín…" : "Activa primero la alarma")
         : "Alarma activada";
 
     public override void Interactuar()
@@ -39,7 +40,7 @@ public sealed class InteraccionFicct : Interactuable
                 gameObject.SetActive(false);
                 break;
             case Accion.Rescate:
-                persona.Guiar();
+                simulacro.Atender(persona);
                 break;
         }
     }
