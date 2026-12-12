@@ -83,7 +83,11 @@ public sealed partial class GeneradorFicct
 
         Transform cuerpo = persona.cuerpo;
         Transform pierna = persona.piernaIzquierda;
-        Vector3 punto = cabeza ? new Vector3(0, 1.61f, .035f) : new Vector3(-.25f, 1.03f, .028f);
+        var mallaCabeza = cuerpo.Find("Rostro");
+        var cabezaCentro = mallaCabeza.localPosition;
+        var cabezaEscala = mallaCabeza.localScale;
+        Vector3 punto = cabeza ? cabezaCentro + Vector3.up * (cabezaEscala.y * .25f) :
+            new Vector3(-.25f, 1.03f, .028f);
         if (!cabeza && !brazo)
         {
             cuerpo = pierna;
@@ -91,13 +95,14 @@ public sealed partial class GeneradorFicct
         }
 
         var wrap = Esfera(cuerpo, "Vendaje visible", cuerpo.TransformPoint(punto),
-            cabeza ? new Vector3(.279f,.067f,.271f) : new Vector3(.167f,.109f,.171f), venda);
-        wrap.transform.localRotation = Quaternion.Euler(0, 0, cabeza ? -11 : 9);
-        var frente = punto + Vector3.forward * (cabeza ? .146f : .092f);
+            cabeza ? new Vector3(cabezaEscala.x * .94f, .043f, cabezaEscala.z * .94f) :
+                new Vector3(.167f,.109f,.171f), venda);
+        wrap.transform.localRotation = Quaternion.Euler(0, 0, cabeza ? 0 : 9);
+        var frente = punto + Vector3.forward * (cabeza ? cabezaEscala.z * .45f : .092f);
         Cubo(cuerpo, "Cinta del vendaje", cuerpo.TransformPoint(frente),
-            new Vector3(.047f,.069f,.012f), sombra, false).transform.localRotation = Quaternion.Euler(0,0,-15);
+            new Vector3(.038f,cabeza?.032f:.069f,.012f), sombra, false).transform.localRotation = Quaternion.Euler(0,0,-15);
         Cubo(cuerpo, "Raspón", cuerpo.TransformPoint(frente + new Vector3(.044f,-.041f,0)),
-            new Vector3(.044f,.031f,.013f), guinda,false).transform.localRotation=Quaternion.Euler(0,0,-15);
+            new Vector3(cabeza?.027f:.044f,.024f,.013f), guinda,false).transform.localRotation=Quaternion.Euler(0,0,-15);
     }
 
     void PrepararBotiquin()

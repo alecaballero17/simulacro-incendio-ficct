@@ -28,7 +28,9 @@ public sealed partial class GeneradorFicct
     {
         foreach (var persona in simulacro.personas)
         {
-            if (!persona.necesitaAyuda || persona.cuerpo.Find("Detalle facial") != null) continue;
+            if (!persona.necesitaAyuda) continue;
+            var rostroAnterior = persona.cuerpo.Find("Detalle facial");
+            if (rostroAnterior != null) Object.DestroyImmediate(rostroAnterior.gameObject);
             var nombre = persona.nombreVisible.ToUpperInvariant();
             for (int i = persona.transform.childCount - 1; i >= 0; i--)
             {
@@ -71,16 +73,20 @@ public sealed partial class GeneradorFicct
 
     void AgregarRostro(Transform cuerpo)
     {
-        var centro = cuerpo.TransformPoint(new Vector3(0,1.57f,0));
-        var rostro = Grupo("Detalle facial",cuerpo,centro);
+        var cabeza = cuerpo.Find("Rostro");
+        var centro = cabeza.localPosition;
+        var radio = cabeza.localScale * .5f;
+        var rostro = Grupo("Detalle facial",cuerpo,cabeza.position);
         var pupila = ColorMaterial("Rostro - Sombra","#342724");
         foreach (int lado in new[] {-1,1})
         {
-            var ojo = Esfera(rostro,"Ojo",cuerpo.TransformPoint(new Vector3(lado*.048f,1.593f,.123f)),
-                new Vector3(.032f,.024f,.016f),pupila);
+            var ojo = Esfera(rostro,"Ojo",cuerpo.TransformPoint(centro +
+                new Vector3(lado*radio.x*.37f,radio.y*.10f,radio.z*.94f)),
+                new Vector3(.033f,.026f,.018f),pupila);
             ojo.transform.localRotation = Quaternion.Euler(0,lado*16,0);
-            var ceja = Cubo(rostro,"Ceja",cuerpo.TransformPoint(new Vector3(lado*.047f,1.626f,.128f)),
-                new Vector3(.047f,.011f,.012f),pupila,false);
+            var ceja = Cubo(rostro,"Ceja",cuerpo.TransformPoint(centro +
+                new Vector3(lado*radio.x*.37f,radio.y*.32f,radio.z*.91f)),
+                new Vector3(.045f,.011f,.012f),pupila,false);
             ceja.transform.localRotation = Quaternion.Euler(0,0,lado*-7);
         }
     }

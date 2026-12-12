@@ -41,6 +41,10 @@ public sealed class PersonaFicct : MonoBehaviour
     {
         if (EnPatio || Guiada) return;
         Guiada = true;
+        // La cápsula sirve para seleccionar al herido. Tras atenderlo,
+        // el agente esquiva a los demás sin cerrar el paso al jugador.
+        if (TryGetComponent<CapsuleCollider>(out var interaccion))
+            interaccion.enabled = false;
         actualizar = 0f;
         Agente.speed = 4.1f;
         Agente.stoppingDistance = 1.18f + (Agente.avoidancePriority % 3) * .14f;

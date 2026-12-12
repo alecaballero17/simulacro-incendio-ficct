@@ -269,7 +269,7 @@ public sealed class SimulacroFicct : MonoBehaviour
         salud.text = $"{Vida:0}%";
         barra.fillAmount = Vida / 100f;
         barra.color = Vida > 30 ? new Color(.36f, .88f, .71f) : new Color(1f, .45f, .37f);
-        herramienta.text = Equipado ? $"<b>EXTINTOR</b>      {Carga:0}%\nClic izq.   Rociar" : "E   Interactuar      C   Agacharse";
+        herramienta.text = Equipado ? $"<b>EXTINTOR</b>      {Carga:0}%\nClic izq.   Rociar" : "E   Interactuar\nC   Agacharse";
         barraExtintor.gameObject.SetActive(Equipado);
         barraExtintor.fillAmount = Carga / 100f;
         if (kevin != null && estadoKevin != null)
