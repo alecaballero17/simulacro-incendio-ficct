@@ -78,6 +78,8 @@ Para generar el ejecutable, usa **FICCT → Compilar Windows x64**. El build que
 
 ## Créditos
 
+**Desarrollo del proyecto · Alejandro Caballero Pereira**
+
 Proyecto académico construido sobre el [simulador de evacuación del docente](https://github.com/kenjikv/simulador-evacuacion-unity). Se reutilizaron el controlador, la interacción, la alarma, el Shader Graph y recursos del fuego de la base de clase.
 
 El maullido de Kevin se adaptó de una [grabación de George Miquilena](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) publicada bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
