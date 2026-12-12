@@ -11,6 +11,11 @@ public sealed class PruebasFicct : MonoBehaviour
 
     IEnumerator Start()
     {
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "-ficct-test-mateo") >= 0)
+        {
+            yield return ProbarMateo();
+            yield break;
+        }
         if (Array.IndexOf(Environment.GetCommandLineArgs(), "-ficct-test-seguridad") < 0) yield break;
         yield return null;
         if (reiniciando)
@@ -56,6 +61,72 @@ public sealed class PruebasFicct : MonoBehaviour
         InputSystem.QueueStateEvent(teclado, new KeyboardState(Key.R));
         yield return new WaitForSecondsRealtime(4f);
         Fallar("La pulsación real de R no recargó la escena.");
+    }
+
+    IEnumerator ProbarMateo()
+    {
+        yield return null;
+        var mateo = Array.Find(simulacro.personas, persona => persona.nombreVisible == "Mateo");
+        if (mateo == null) { Fallar("Mateo no está en la escena."); yield break; }
+
+        simulacro.IniciarEmergencia();
+        var jugador = simulacro.controlador;
+        jugador.enabled = false;
+        var camara = simulacro.vista.transform;
+        var objetivo = mateo.Auxilio.Interaccion;
+        Vector3 torso = mateo.cuerpo.TransformPoint(new Vector3(0,1.10f,0));
+        Vector3 lugar = mateo.transform.position;
+
+        foreach (int sentido in new[] { -1, 1 })
+        {
+            jugador.Teletransportar(lugar + new Vector3(0,.02f,sentido*1.24f));
+            Physics.SyncTransforms();
+            camara.LookAt(torso);
+            if (!simulacro.interactor.TieneEnMira(objetivo))
+            {
+                Fallar("El tronco visible de Mateo no se detectó desde el lado " + sentido);
+                yield break;
+            }
+        }
+
+        bool fueraCapsula = false;
+        foreach (float offset in new[] { .22f, -.22f, .31f, -.31f, .40f, -.40f })
+        {
+            camara.LookAt(mateo.cuerpo.TransformPoint(new Vector3(offset,1.10f,0)));
+            var raya = new Ray(camara.position,camara.forward);
+            bool detectadoAntes = Physics.Raycast(raya,out var impacto,2.7f,1,QueryTriggerInteraction.Ignore) &&
+                impacto.collider.GetComponentInParent<InteraccionFicct>() == objetivo;
+            if (detectadoAntes || !simulacro.interactor.TieneEnMira(objetivo)) continue;
+            fueraCapsula = true;
+            break;
+        }
+
+        if (!fueraCapsula) { Fallar("No se reprodujo una mira sobre Mateo fuera de su cápsula."); yield break; }
+        var obstaculo = new GameObject("Pared temporal de prueba");
+        obstaculo.transform.position = Vector3.Lerp(camara.position,torso,.50f);
+        obstaculo.AddComponent<BoxCollider>().size = new Vector3(1.15f,1.5f,.15f);
+        Physics.SyncTransforms();
+        if (simulacro.interactor.TieneEnMira(objetivo))
+        {
+            Fallar("Se detectó a Mateo a través de la pared de prueba.");
+            yield break;
+        }
+        obstaculo.SetActive(false);
+        Destroy(obstaculo);
+        Physics.SyncTransforms();
+
+        var teclado = InputSystem.AddDevice<Keyboard>();
+        InputSystem.QueueStateEvent(teclado,new KeyboardState(Key.E));
+        float hasta = Time.time + 4f;
+        while (!mateo.Guiada && Time.time < hasta) yield return null;
+        if (!mateo.Guiada || !mateo.Auxilio.Atendida)
+        {
+            Fallar("E no entregó el botiquín a Mateo desde atrás.");
+            yield break;
+        }
+
+        Debug.Log("[FICCT][SEGURIDAD] Mateo visible desde ambos lados y atendido con E desde atrás, fuera de la cápsula original. La pared bloquea la interacción.");
+        Application.Quit(0);
     }
 
     bool Barrera(CharacterController capsula, Vector3 origen, Vector3 direccion, float limite, string zona)

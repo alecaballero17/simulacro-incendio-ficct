@@ -12,6 +12,7 @@ public class InteractorJugador : MonoBehaviour
 
     [Header("Rayo")]
     [SerializeField] float alcance = 2.5f;
+    [SerializeField] AuxilioFicct[] heridas;
     [SerializeField] LayerMask capas;   // Escenario e Interactuable: las paredes tapan el rayo
 
     void OnEnable()
@@ -46,10 +47,22 @@ public class InteractorJugador : MonoBehaviour
     IInteractuable Detectar()
     {
         var rayo = new Ray(camara.transform.position, camara.transform.forward);
-        return Physics.Raycast(rayo, out var golpe, alcance, capas, QueryTriggerInteraction.Ignore)
-            ? golpe.collider.GetComponentInParent<IInteractuable>()
-            : null;
+        if (Physics.Raycast(rayo, out var golpe, alcance, capas, QueryTriggerInteraction.Ignore))
+        {
+            var objetivo = golpe.collider.GetComponentInParent<IInteractuable>();
+            if (objetivo != null) return objetivo;
+        }
+
+        if (heridas == null) return null;
+        float mejor = float.NegativeInfinity;
+        IInteractuable encontrado = null;
+        foreach (var persona in heridas)
+            if (persona != null && persona.BuscarEnMira(rayo, alcance, capas, ref mejor))
+                encontrado = persona.Interaccion;
+        return encontrado;
     }
+
+    public bool TieneEnMira(IInteractuable esperado) => Detectar() == esperado;
 
     public bool IntentarUsar(IInteractuable esperado)
     {

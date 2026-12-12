@@ -49,7 +49,7 @@ El gato atigrado de la facultad pasea cerca del pulsador de la planta baja. Cuan
 2. Abre `Assets/Scenes/FICCT.unity` y pulsa Play.
 3. Usa **FICCT → Generar escena** para regenerarla o **FICCT → Compilar Windows x64** para obtener el ejecutable Mono en `Entregables/Windows/`. La escena original del docente sigue disponible en `Assets/Scenes/Escenario.unity`.
 
-En modo batch, los métodos son `GeneradorFicct.Generar`, `GeneradorFicct.Compilar` y `GeneradorFicct.GenerarYCompilar`. El ejecutable admite `-ficct-test` para recorrer la partida con el controlador real y validar el resultado, `-ficct-test-fallo` para comprobar la llegada al patio sin rescates y `-ficct-test-seguridad` para recorrer 25 puntos de colisión y pulsar R desde el resultado final. Los eventos se escriben en el log de Unity.
+En modo batch, los métodos son `GeneradorFicct.Generar`, `GeneradorFicct.Compilar` y `GeneradorFicct.GenerarYCompilar`. El ejecutable admite `-ficct-test` para recorrer la partida con el controlador real y validar el resultado, `-ficct-test-fallo` para comprobar la llegada al patio sin rescates y `-ficct-test-seguridad` para recorrer 25 puntos de colisión y pulsar R desde el resultado final. `-ficct-test-mateo` verifica que se pueda entregar el botiquín desde atrás con E y que una pared bloquee el acceso. Los eventos se escriben en el log de Unity.
 
 ## Verificación en Windows
 

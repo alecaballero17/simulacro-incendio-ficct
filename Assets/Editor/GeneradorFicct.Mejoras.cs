@@ -54,6 +54,7 @@ public sealed partial class GeneradorFicct
             if (persona.necesitaAyuda && persona.GetComponent<AuxilioFicct>() == null)
                 PrepararHerida(persona);
 
+        VincularRescatables();
         if (simulacro.botiquin == null) PrepararBotiquin();
         if (simulacro.panelResultados == null) CrearResultados();
         if (simulacro.GetComponent<PruebasFicct>() == null)
@@ -61,6 +62,17 @@ public sealed partial class GeneradorFicct
 
         var arquitectura = GameObject.Find("FICCT · Arquitectura").transform;
         if (arquitectura.Find("Protecciones de las escaleras") == null) ProtegerEscaleras(arquitectura);
+    }
+
+    void VincularRescatables()
+    {
+        var registro = new SerializedObject(simulacro.interactor);
+        var propiedad = registro.FindProperty("heridas");
+        var heridas = System.Array.FindAll(simulacro.personas, persona => persona.necesitaAyuda);
+        propiedad.arraySize = heridas.Length;
+        for (int i = 0; i < heridas.Length; i++)
+            propiedad.GetArrayElementAtIndex(i).objectReferenceValue = heridas[i].GetComponent<AuxilioFicct>();
+        registro.ApplyModifiedPropertiesWithoutUndo();
     }
 
     void PrepararHerida(PersonaFicct persona)

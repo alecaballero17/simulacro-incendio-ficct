@@ -14,14 +14,16 @@ public sealed class ResultadosFicct : MonoBehaviour
     public TMP_Text pulsador;
     public TMP_Text atencion;
     public TMP_Text detalle;
-    public Image acento;
+    public DegradadoFicct acento;
     public Image barraEvacuadas;
     public Image barraRescates;
     public Image barraSalud;
 
     public void Mostrar(SimulacroFicct simulacro, string razon, string kevin)
     {
-        acento.color = simulacro.Exito ? new Color(.72f, .91f, .84f) : new Color(.98f, .79f, .72f);
+        acento.Cambiar(
+            simulacro.Exito ? new Color(.74f, .60f, 1f) : new Color(1f, .60f, .73f),
+            new Color(1f, .79f, .63f));
         barraEvacuadas.fillAmount = (float)simulacro.Evacuadas / simulacro.personas.Length;
         barraRescates.fillAmount = simulacro.Rescatadas / 3f;
         barraSalud.fillAmount = simulacro.Vida / 100f;

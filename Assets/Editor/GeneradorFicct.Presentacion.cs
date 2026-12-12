@@ -46,6 +46,11 @@ public sealed partial class GeneradorFicct
             PrepararHerida(persona);
         }
 
+        VincularRescatables();
+        var duplicado = GameObject.Find("PASO SUR");
+        if (duplicado != null) Object.DestroyImmediate(duplicado);
+        AmbientarAtardecer();
+
         foreach (var luz in simulacro.lucesEmergencia)
         {
             if (luz.transform.Find("Baliza instalada") != null) continue;

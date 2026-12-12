@@ -8,6 +8,7 @@ public sealed class AuxilioFicct : MonoBehaviour
     public float descenso;
     Renderer[] renderizadores;
     bool visibles = true;
+    public InteraccionFicct Interaccion { get; private set; }
     public bool Atendiendo { get; private set; }
     public bool Atendida { get; private set; }
 
@@ -18,12 +19,40 @@ public sealed class AuxilioFicct : MonoBehaviour
 
     void Start()
     {
+        Interaccion = GetComponent<InteraccionFicct>();
         dePie = persona.cuerpo.localPosition;
         recta = persona.cuerpo.localRotation;
         piernaIzquierda = persona.piernaIzquierda.localRotation;
         piernaDerecha = persona.piernaDerecha.localRotation;
         renderizadores = persona.cuerpo.GetComponentsInChildren<Renderer>();
         Postura(1f);
+    }
+
+    public bool BuscarEnMira(Ray mira, float alcance, int capas, ref float mejor)
+    {
+        if (Atendida || Atendiendo || Interaccion == null) return false;
+        bool encontrado = false;
+        encontrado |= EvaluarPunto(mira, alcance, capas, new Vector3(0, 1.10f, 0), ref mejor);
+        encontrado |= EvaluarPunto(mira, alcance, capas, new Vector3(-.22f, 1.14f, 0), ref mejor);
+        encontrado |= EvaluarPunto(mira, alcance, capas, new Vector3(.22f, 1.14f, 0), ref mejor);
+        encontrado |= EvaluarPunto(mira, alcance, capas, new Vector3(0, 1.49f, 0), ref mejor);
+        return encontrado;
+    }
+
+    bool EvaluarPunto(Ray mira, float alcance, int capas, Vector3 local, ref float mejor)
+    {
+        Vector3 delta = persona.cuerpo.TransformPoint(local) - mira.origin;
+        float distancia = delta.magnitude;
+        if (distancia > alcance || distancia < .05f) return false;
+        Vector3 direccion = delta / distancia;
+        float alineacion = Vector3.Dot(mira.direction, direccion);
+        float puntuacion = alineacion - distancia * .014f;
+        if (alineacion < .89f || puntuacion <= mejor) return false;
+        if (Physics.Raycast(mira.origin, direccion, out var golpe, distancia,
+            capas, QueryTriggerInteraction.Ignore) && !golpe.transform.IsChildOf(transform))
+            return false;
+        mejor = puntuacion;
+        return true;
     }
 
     public IEnumerator RecibirBotiquin(Transform botiquin, Camera vista)

@@ -109,6 +109,7 @@ public sealed partial class GeneradorFicct
         simulacro.lucesNormales = normales.ToArray();
         simulacro.lucesEmergencia = emergencia.ToArray();
         simulacro.senalesAlternas = alternas.ToArray();
+        AmbientarAtardecer();
 
         var demo = simulacro.gameObject.AddComponent<DemoFicct>();
         demo.simulacro = simulacro;
@@ -201,7 +202,7 @@ public sealed partial class GeneradorFicct
                 bool salida = nivel == 0 && lado < 0 && aula == 2;
                 bool laboratorio = nivel == 2 && lado > 0 && aula == 1;
                 string nombre = salida ? "PASO SUR" : laboratorio ? "LABORATORIO" : $"AULA {nivel + 1}{(lado < 0 ? 0 : 3) + aula + 1:00}";
-                Placa(detalles, nombre, new Vector3(centro, y + 2.58f, z - lado * .124f), 1.75f, .28f, lado > 0 ? 0 : 180, zocalo);
+                if (!salida) Placa(detalles, nombre, new Vector3(centro, y + 2.58f, z - lado * .124f), 1.75f, .28f, lado > 0 ? 0 : 180, zocalo);
 
                 if (!salida) AmueblarAula(y, lado, aula, laboratorio);
                 if (aula > 0)
