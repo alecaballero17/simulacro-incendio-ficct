@@ -26,6 +26,12 @@ public sealed class SimulacroFicct : MonoBehaviour
     public float limite = 260f;
     public float cierreEn = 19f;
     public TMP_Text estado;
+    public TMP_Text relojHud;
+    public TMP_Text rescatesHud;
+    public TMP_Text patioHud;
+    public GameObject tarjetaAviso;
+    public UnityEngine.UI.Image indicadorEstado;
+    public UnityEngine.UI.Image barraExtintor;
     public TMP_Text objetivos;
     public TMP_Text aviso;
     public TMP_Text salud;
@@ -61,7 +67,7 @@ public sealed class SimulacroFicct : MonoBehaviour
         panelResultados.gameObject.SetActive(false);
         extintorMano.SetActive(false);
         senalPrincipal.MostrarNormal("SALIDA PRINCIPAL");
-        foreach (var senal in senalesAlternas) senal.MostrarNormal("RUTA DE EMERGENCIA");
+        foreach (var senal in senalesAlternas) senal.MostrarNormal(NombreRuta(senal));
         Avisar("Localiza el pulsador rojo. Inspecciona las rutas antes de activar la alarma.");
         RefrescarHUD();
     }
@@ -75,7 +81,7 @@ public sealed class SimulacroFicct : MonoBehaviour
         foreach (var luz in lucesNormales) luz.enabled = false;
         foreach (var luz in lucesEmergencia) luz.enabled = true;
         senalPrincipal.MostrarEmergencia("EVACUAR");
-        foreach (var senal in senalesAlternas) senal.MostrarEmergencia("SIGUE LA RUTA VERDE");
+        foreach (var senal in senalesAlternas) senal.MostrarEmergencia(NombreRuta(senal));
         foreach (var persona in personas) persona.Alarma();
         Avisar("Alarma activada. Rescata a tres personas y llega al patio.");
         Debug.Log("[FICCT] Alarma activada");
@@ -125,7 +131,8 @@ public sealed class SimulacroFicct : MonoBehaviour
     public void Avisar(string mensaje)
     {
         aviso.text = mensaje;
-        avisoHasta = Time.time + 5.5f;
+        tarjetaAviso.SetActive(true);
+        avisoHasta = Time.time + 3.8f;
     }
 
     void Update()
@@ -245,19 +252,29 @@ public sealed class SimulacroFicct : MonoBehaviour
 
     string EstadoKevin => kevin.ASalvo ? "A salvo en el patio" : Emergencia ? "En camino al patio" : "Mascota de la FICCT";
 
+    static string NombreRuta(SenalEstado senal) =>
+        senal.name.Contains("ESCALERAS") ? "ESCALERAS" : senal.name.Contains("PATIO") ? "PATIO SUR" : "SALIDA SUR";
+
     void RefrescarHUD()
     {
-        estado.text = Emergencia ? $"EMERGENCIA   {Tiempo:000} s" : "FICCT   /   MODO NORMAL";
-        objetivos.text = Emergencia
-            ? $"Rescates {Rescatadas}/3    •    Patio {Evacuadas}/{personas.Length}\n" +
-                (RutaCerrada ? "SALIDA DE EMERGENCIA  ·  SUR" : "Sigue la señalización hacia el patio")
-            : "Misión 1  ·  Activa el pulsador rojo\nMisión 2  ·  Guía a las tres personas al patio";
-        salud.text = $"SALUD  {Vida:0}%";
-        herramienta.text = Equipado ? $"EXTINTOR  {Carga:0}%\nClic izq.  ·  Rociar" : "E  ·  Interactuar\nC  ·  Agacharse";
+        estado.text = Emergencia ? "EVACUACIÓN" : "FICCT";
+        indicadorEstado.color = Emergencia ? new Color(1f, .47f, .33f) : new Color(.36f, .89f, .72f);
+        relojHud.text = Emergencia
+            ? System.TimeSpan.FromSeconds(Mathf.Max(0, Mathf.Ceil(limite - Tiempo))).ToString(@"mm\:ss")
+            : "—";
+        rescatesHud.text = $"{Rescatadas}/3";
+        patioHud.text = $"{Evacuadas}/{personas.Length}";
+        objetivos.text = !Emergencia ? "Activa el pulsador de alarma" :
+            RutaCerrada ? "Salida de emergencia · sur" : "Guía a los heridos al patio";
+        salud.text = $"{Vida:0}%";
         barra.fillAmount = Vida / 100f;
+        barra.color = Vida > 30 ? new Color(.36f, .88f, .71f) : new Color(1f, .45f, .37f);
+        herramienta.text = Equipado ? $"<b>EXTINTOR</b>      {Carga:0}%\nClic izq.   Rociar" : "E   Interactuar      C   Agacharse";
+        barraExtintor.gameObject.SetActive(Equipado);
+        barraExtintor.fillAmount = Carga / 100f;
         if (kevin != null && estadoKevin != null)
             estadoKevin.text = $"<b>Ingeniero Kevin</b>\n{EstadoKevin}";
-        if (Time.time > avisoHasta) aviso.text = "";
+        if (Time.time > avisoHasta && tarjetaAviso.activeSelf) tarjetaAviso.SetActive(false);
     }
 
     void Terminar(bool exito, string motivo)

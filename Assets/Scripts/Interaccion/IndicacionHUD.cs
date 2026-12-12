@@ -5,6 +5,7 @@ using UnityEngine;
 public class IndicacionHUD : MonoBehaviour
 {
     [SerializeField] TMP_Text texto;
+    [SerializeField] GameObject marco;
 
     void Start()
     {
@@ -13,6 +14,8 @@ public class IndicacionHUD : MonoBehaviour
 
     public void Mostrar(string mensaje)
     {
+        if (string.IsNullOrEmpty(mensaje)) { Ocultar(); return; }
+        if (marco != null) marco.SetActive(true);
         texto.text = mensaje;
         texto.enabled = true;
     }
@@ -24,6 +27,7 @@ public class IndicacionHUD : MonoBehaviour
         if (texto != null)
         {
             texto.enabled = false;
+        if (marco != null) marco.SetActive(false);
         }
     }
 }

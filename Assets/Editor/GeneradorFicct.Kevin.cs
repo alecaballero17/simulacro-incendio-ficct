@@ -150,14 +150,9 @@ public sealed partial class GeneradorFicct
             articulaciones.GetArrayElementAtIndex(i).objectReferenceValue = patas[i];
         config.ApplyModifiedPropertiesWithoutUndo();
 
-        var indicador = Imagen(canvas.transform, "Mascota FICCT", Vector2.one, new Vector2(-145, -54),
-            new Vector2(242, 62), new Color(.025f, .092f, .106f, .95f));
-        Imagen(indicador.transform, "Acento", new Vector2(0, .5f), new Vector2(2, 0),
-            new Vector2(4, 62), Hex("#D0A46B"));
-        simulacro.estadoKevin = TextoHUD(indicador.transform, "Estado de Kevin", new Vector2(.5f, .5f),
-            Vector2.zero, new Vector2(207, 52), 18f, Hex("#D2EEEA"), TextAlignmentOptions.Left);
         simulacro.kevin = kevin;
         ConfigurarMaullido(kevin);
+        CrearIndicadorKevin(canvas);
         Debug.Log("[FICCT] Ingeniero Kevin agregado con ruta válida al patio");
     }
 

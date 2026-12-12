@@ -280,48 +280,6 @@ public sealed partial class GeneradorFicct
         throw new InvalidOperationException("Posición sin NavMesh: " + posicion);
     }
 
-    void CrearHUD()
-    {
-        var canvas=new GameObject("HUD · Simulacro",typeof(Canvas),typeof(CanvasScaler)).GetComponent<Canvas>();
-        canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-        var escala=canvas.GetComponent<CanvasScaler>();
-        escala.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        escala.referenceResolution=new Vector2(1280,720);
-        escala.matchWidthOrHeight=.5f;
-        var borde=Hex("#D2EEEA");
-        var fondo=new Color(.025f,.092f,.106f,.95f);
-        var superior=new Vector2(0,1);
-        var inferior=new Vector2(0,0);
-        var centro=new Vector2(.5f,.5f);
-        var der=new Vector2(1,0);
-        simulacro.overlayHumo=Imagen(canvas.transform,"Velo del humo",centro,Vector2.zero,new Vector2(1280,720),Color.clear);
-        simulacro.overlayHumo.rectTransform.anchorMin=Vector2.zero;
-        simulacro.overlayHumo.rectTransform.anchorMax=Vector2.one;
-        simulacro.overlayHumo.rectTransform.sizeDelta=Vector2.zero;
-
-        var panel=Imagen(canvas.transform,"Estado",superior,new Vector2(212,-79),new Vector2(376,112),fondo);
-        Imagen(panel.transform,"Identidad",new Vector2(0,.5f),new Vector2(2,0),new Vector2(4,112),Hex("#53BAA5"));
-        simulacro.estado=TextoHUD(panel.transform,"Estado",centro,new Vector2(0,27),new Vector2(333,36),25,borde,TextAlignmentOptions.Left);
-        simulacro.objetivos=TextoHUD(panel.transform,"Objetivos",centro,new Vector2(0,-20),new Vector2(333,54),17,Color.white,TextAlignmentOptions.Left);
-        var panelVida=Imagen(canvas.transform,"Salud",inferior,new Vector2(139,66),new Vector2(230,77),fondo);
-        simulacro.salud=TextoHUD(panelVida.transform,"Salud",centro,new Vector2(0,14),new Vector2(194,26),18,borde,TextAlignmentOptions.Left);
-        Imagen(panelVida.transform,"Fondo de barra",centro,new Vector2(0,-16),new Vector2(194,9),Hex("#30444A"));
-        simulacro.barra=Imagen(panelVida.transform,"Barra de salud",centro,new Vector2(0,-16),new Vector2(194,9),Hex("#59C0A6"));
-        simulacro.barra.sprite=AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-        simulacro.barra.type=Image.Type.Filled;
-        simulacro.barra.fillMethod=Image.FillMethod.Horizontal;
-        var equipo=Imagen(canvas.transform,"Controles",der,new Vector2(-132,66),new Vector2(216,77),fondo);
-        simulacro.herramienta=TextoHUD(equipo.transform,"Equipo",centro,Vector2.zero,new Vector2(181,57),17,borde,TextAlignmentOptions.Left);
-        var reticula=Imagen(canvas.transform,"Retícula",centro,Vector2.zero,new Vector2(5,5),Color.white);
-        simulacro.reticula=reticula.gameObject;
-        simulacro.aviso=TextoHUD(canvas.transform,"Aviso",new Vector2(.5f,0),new Vector2(0,110),new Vector2(740,64),20,Color.white,TextAlignmentOptions.Center);
-        var mensaje=TextoHUD(canvas.transform,"Interacción",centro,new Vector2(0,-47),new Vector2(440,36),23,borde,TextAlignmentOptions.Center);
-        var ayuda=mensaje.gameObject.AddComponent<IndicacionHUD>();
-        Asignar(ayuda,"texto",mensaje);
-        Asignar(simulacro.interactor,"indicacion",ayuda);
-        CrearKevin(canvas);
-    }
-
     static RectTransform Rectangulo(Transform p,string nombre,Vector2 ancla,Vector2 posicion,Vector2 tamano)
     {
         var rect=new GameObject(nombre,typeof(RectTransform)).GetComponent<RectTransform>();

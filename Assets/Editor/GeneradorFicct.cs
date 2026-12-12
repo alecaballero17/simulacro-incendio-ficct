@@ -459,7 +459,7 @@ public sealed partial class GeneradorFicct
         luz.intensity = alarma ? 3.5f : 3.75f;
         luz.enabled = !alarma;
         (alarma ? emergencia : normales).Add(luz);
-        if (alarma) Cubo(p, "Piloto rojo", posicion+Vector3.up*.11f, new Vector3(.26f,.09f,.13f), rojo,false);
+        if (alarma) MontarBaliza(luz);
     }
 
     SenalEstado Senal(Transform p, string mensaje, Vector3 centro, float ancho, float giro)
@@ -484,6 +484,7 @@ public sealed partial class GeneradorFicct
         texto.color=Color.white;
         texto.textWrappingMode=TextWrappingModes.NoWrap;
         texto.rectTransform.sizeDelta=new Vector2(ancho,alto);
+        AjustarTextoDePlaca(texto);
         cartel.rotation=Quaternion.Euler(0,giro,0);
         return cartel;
     }

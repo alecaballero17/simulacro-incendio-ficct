@@ -20,7 +20,7 @@ Extrae toda la carpeta Windows y abre **Simulacro FICCT.exe**. Conserva la carpe
 ## Misiones
 
 1. Localiza el **pulsador rojo** en el pasillo de la planta baja y actívalo con E.
-2. Guía a **Lucía** (piso 2, aula sur), **Mateo** (piso 3, laboratorio) y **Camila** (piso 4, aula sur). Acércate, mira a la persona herida y pulsa E para darle un botiquín. Verás la entrega y cómo se incorpora para seguirte. El rescate se registra cuando esa persona alcanza el patio.
+2. Guía a **Lucía** (piso 2, aula sur), **Mateo** (piso 3, laboratorio) y **Camila** (piso 4, aula sur). Acércate, mira a la persona herida y pulsa E para darle un botiquín. Verás la entrega y cómo se incorpora para seguirte a una distancia mayor. El aviso aparece en la parte inferior de la pantalla. El rescate se registra cuando esa persona alcanza el patio.
 3. Evacúa por la **salida de emergencia al sur** después de que los escombros cierren la salida principal al este. En el punto de encuentro, espera a quienes te siguen. Para terminar con éxito debes llegar con los tres rescates antes de perder toda la salud o agotar el tiempo.
 4. El extintor está señalizado cerca del pulsador. Puedes controlar con él el foco pequeño del pasillo. El incendio grande continúa activo y requiere cambiar de ruta.
 

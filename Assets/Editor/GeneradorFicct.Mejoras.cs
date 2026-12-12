@@ -65,32 +65,16 @@ public sealed partial class GeneradorFicct
 
     void PrepararHerida(PersonaFicct persona)
     {
+        AgregarRostro(persona.cuerpo);
         Transform raiz = persona.transform;
         string nombre = persona.nombreVisible.ToUpperInvariant();
-        for (int i = raiz.childCount - 1; i >= 0; i--)
-        {
-            var objeto = raiz.GetChild(i);
-            if (objeto.name.StartsWith(nombre)) UnityEngine.Object.DestroyImmediate(objeto.gameObject);
-        }
-
         bool norte = raiz.position.z > 0;
-        var rojoAuxilio = ColorMaterial("Auxilio - Rojo", "#993945");
         var venda = ColorMaterial("Auxilio - Venda", "#F5E6B2");
         var sombra = ColorMaterial("Auxilio - Cinta", "#CCAB7B");
         var guinda = ColorMaterial("Auxilio - Raspones", "#592D32");
         raiz.rotation = Quaternion.Euler(0, norte ? 180 : 0, 0);
-        string situacion = persona.desorientada ? "HERIDA Y DESORIENTADA" :
-            nombre == "MATEO" ? "HERIDO · NECESITA AYUDA" : "HERIDA · NECESITA AYUDA";
-        var indicador = Placa(raiz, nombre + "\n" + situacion,
-            raiz.position + Vector3.up * 1.63f, 2.12f, .49f, norte ? 0 : 180, rojoAuxilio);
-        var texto = indicador.GetChild(1).GetComponent<TMP_Text>();
-        texto.fontSize = 1.48f;
-        texto.enableAutoSizing = true;
-        texto.fontSizeMin = .95f;
-        texto.fontSizeMax = 1.52f;
         var auxilio = raiz.gameObject.AddComponent<AuxilioFicct>();
         auxilio.persona = persona;
-        auxilio.placa = texto;
         bool cabeza = persona.desorientada;
         bool brazo = nombre == "MATEO";
         auxilio.descenso = cabeza ? .36f : brazo ? .43f : .52f;
@@ -106,8 +90,8 @@ public sealed partial class GeneradorFicct
             punto = new Vector3(0, -.25f, .015f);
         }
 
-        var wrap = Cubo(cuerpo, "Vendaje visible", cuerpo.TransformPoint(punto),
-            cabeza ? new Vector3(.294f,.071f,.28f) : new Vector3(.171f,.11f,.175f), venda, false);
+        var wrap = Esfera(cuerpo, "Vendaje visible", cuerpo.TransformPoint(punto),
+            cabeza ? new Vector3(.279f,.067f,.271f) : new Vector3(.167f,.109f,.171f), venda);
         wrap.transform.localRotation = Quaternion.Euler(0, 0, cabeza ? -11 : 9);
         var frente = punto + Vector3.forward * (cabeza ? .146f : .092f);
         Cubo(cuerpo, "Cinta del vendaje", cuerpo.TransformPoint(frente),

@@ -1,13 +1,13 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
 
 public sealed class AuxilioFicct : MonoBehaviour
 {
     public PersonaFicct persona;
-    public TMP_Text placa;
     public Vector3 inclinacion;
     public float descenso;
+    Renderer[] renderizadores;
+    bool visibles = true;
     public bool Atendiendo { get; private set; }
     public bool Atendida { get; private set; }
 
@@ -22,13 +22,13 @@ public sealed class AuxilioFicct : MonoBehaviour
         recta = persona.cuerpo.localRotation;
         piernaIzquierda = persona.piernaIzquierda.localRotation;
         piernaDerecha = persona.piernaDerecha.localRotation;
+        renderizadores = persona.cuerpo.GetComponentsInChildren<Renderer>();
         Postura(1f);
     }
 
     public IEnumerator RecibirBotiquin(Transform botiquin, Camera vista)
     {
         Atendiendo = true;
-        placa.text = "RECIBIENDO BOTIQUÍN";
         var camara = vista.transform;
         botiquin.gameObject.SetActive(true);
         for (float t = 0; t < 1.25f; t += Time.deltaTime)
@@ -45,11 +45,21 @@ public sealed class AuxilioFicct : MonoBehaviour
 
         botiquin.gameObject.SetActive(false);
         Postura(0f);
-        placa.text = $"{persona.nombreVisible.ToUpperInvariant()} · TE SIGUE";
         Atendiendo = false;
         Atendida = true;
         persona.Guiar();
         Debug.Log($"[FICCT] Botiquín entregado a {persona.nombreVisible}; se levantó y empezó a seguir");
+    }
+
+    void LateUpdate()
+    {
+        if (!Atendida) return;
+        var ojo = persona.simulacro.vista.transform.position;
+        bool mostrar = (ojo - transform.position - Vector3.up * 1.12f).sqrMagnitude >
+            (visibles ? .60f * .60f : .76f * .76f);
+        if (mostrar == visibles) return;
+        visibles = mostrar;
+        foreach (var pieza in renderizadores) pieza.enabled = visibles;
     }
 
     void Postura(float peso)

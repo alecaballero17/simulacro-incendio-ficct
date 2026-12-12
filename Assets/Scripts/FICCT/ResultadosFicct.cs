@@ -15,12 +15,16 @@ public sealed class ResultadosFicct : MonoBehaviour
     public TMP_Text atencion;
     public TMP_Text detalle;
     public Image acento;
+    public Image barraEvacuadas;
+    public Image barraRescates;
+    public Image barraSalud;
 
     public void Mostrar(SimulacroFicct simulacro, string razon, string kevin)
     {
-        Color color = simulacro.Exito ? new Color(.43f, .89f, .75f) : new Color(1f, .59f, .49f);
-        acento.color = color;
-        estado.color = color;
+        acento.color = simulacro.Exito ? new Color(.72f, .91f, .84f) : new Color(.98f, .79f, .72f);
+        barraEvacuadas.fillAmount = (float)simulacro.Evacuadas / simulacro.personas.Length;
+        barraRescates.fillAmount = simulacro.Rescatadas / 3f;
+        barraSalud.fillAmount = simulacro.Vida / 100f;
         estado.text = simulacro.Exito ? "ÉXITO" : "FRACASO";
         titulo.text = simulacro.Exito ? "Evacuación completada" : "Evacuación incompleta";
         motivo.text = razon;

@@ -7,47 +7,52 @@ public sealed partial class GeneradorFicct
     void CrearResultados()
     {
         var canvas = simulacro.overlayHumo.GetComponentInParent<Canvas>();
-        var anterior = canvas.transform.Find("Resultados");
-        if (anterior != null) UnityEngine.Object.DestroyImmediate(anterior.gameObject);
-
         var centro = new Vector2(.5f,.5f);
         var velo = Imagen(canvas.transform,"Balance de evacuación",centro,Vector2.zero,Vector2.zero,
-            new Color(.018f,.037f,.056f,.83f));
+            new Color(.025f,.039f,.046f,.89f));
         velo.rectTransform.anchorMin = Vector2.zero;
         velo.rectTransform.anchorMax = Vector2.one;
         velo.rectTransform.sizeDelta = Vector2.zero;
-        var panel = Bloque(velo.transform,"Panel",0,0,912,548,"#112331");
-        Bloque(panel,"Banda de título",0,177,912,194,"#183342");
-        Bloque(panel,"Línea de separación",0,79,912,1,"#355366");
+        var tarjeta = Bloque(velo.transform,"Informe",0,0,940,532,"#122630");
+        var lateral = Bloque(tarjeta,"Desenlace",-279,0,382,532,"#B8E7D7");
         var resultado = velo.gameObject.AddComponent<ResultadosFicct>();
-        resultado.acento = Bloque(panel,"Estado de la evacuación",-453,177,6,194,"#70E2BD").GetComponent<Image>();
-        resultado.estado = Rotulo(panel,"ÉXITO",-303,225,218,24,16,"#70E2BD");
-        Rotulo(panel,"FICCT   /   SIMULACRO",290,225,240,24,15,"#ABCBDA",TextAlignmentOptions.Right);
-        resultado.titulo = Rotulo(panel,"Evacuación completada",0,168,826,62,46,"#F0F8FF");
-        resultado.motivo = Rotulo(panel,"Llegaste al punto de encuentro",0,113,824,44,20,"#ACCBDA");
-        resultado.tiempo = Indicador(panel,-307,"Tiempo de evacuación");
-        resultado.evacuadas = Indicador(panel,-102,"Personas en el patio");
-        resultado.rescates = Indicador(panel,103,"Personas rescatadas");
-        resultado.salud = Indicador(panel,308,"Salud al finalizar");
+        resultado.acento = lateral.GetComponent<Image>();
+        Rotulo(lateral,"FICCT    /    SIMULACRO",0,220,320,22,15,"#294A48");
+        Bloque(lateral,"Regla",0,200,320,1,"#759F97");
+        resultado.estado = Rotulo(lateral,"ÉXITO",0,162,320,23,16,"#203B39");
+        resultado.titulo = Rotulo(lateral,"Evacuación completada",0,109,320,88,40,"#112A29");
+        resultado.motivo = Rotulo(lateral,"",0,28,320,68,18,"#223E3C");
+        Rotulo(lateral,"TIEMPO DE EVACUACIÓN",0,-40,320,22,14,"#294A48");
+        resultado.tiempo = Rotulo(lateral,"00:00",0,-91,320,68,64,"#112A29");
+        Bloque(lateral,"Regla inferior",0,-156,320,1,"#759F97");
+        Bloque(lateral,"Tecla R",-132,-209,53,47,"#183734");
+        Rotulo(lateral,"R",-132,-209,51,43,25,"#ECFAF5",TextAlignmentOptions.Center);
+        Rotulo(lateral,"Reiniciar simulacro",40,-209,255,47,19,"#112A29");
 
-        Bloque(panel,"Misiones",0,-118,824,115,"#1B3545");
-        Rotulo(panel,"MISIONES",-291,-87,200,27,16,"#7EDACE");
-        resultado.pulsador = Rotulo(panel,"Alarma activada",-219,-120,355,30,21,"#EFF7FF");
-        resultado.atencion = Rotulo(panel,"3/3 personas recibieron un botiquín",191,-120,410,30,21,"#EFF7FF");
-        resultado.detalle = Rotulo(panel,"Focos apagados   ·   Kevin",0,-153,770,25,17,"#ACCBDA");
-
-        Bloque(panel,"Tecla R",254,-223,58,51,"#78DCC4");
-        Rotulo(panel,"R",254,-222,57,49,28,"#112331",TextAlignmentOptions.Center);
-        Rotulo(panel,"Reiniciar simulacro",382,-223,170,44,18,"#EFF7FF");
+        var metricas = Bloque(tarjeta,"Detalle de la evacuación",190,0,550,532,"#142833");
+        Rotulo(metricas,"BALANCE DE LA EVACUACIÓN",0,219,457,26,17,"#BDE7DD");
+        Bloque(metricas,"Regla",0,198,457,1,"#415B66");
+        resultado.evacuadas = FilaResultado(metricas,151,"Personas en el patio",out resultado.barraEvacuadas);
+        resultado.rescates = FilaResultado(metricas,75,"Personas rescatadas",out resultado.barraRescates);
+        resultado.salud = FilaResultado(metricas,-1,"Salud al finalizar",out resultado.barraSalud);
+        Bloque(metricas,"Regla de misiones",0,-55,457,1,"#415B66");
+        Rotulo(metricas,"MISIONES",-117,-84,222,23,15,"#BDE7DD");
+        Bloque(metricas,"Alarma completada",-221,-115,10,10,"#7DE7BF");
+        resultado.pulsador = Rotulo(metricas,"",-5,-115,410,24,17,"#ECF6F4");
+        Bloque(metricas,"Registro de primeros auxilios",-221,-150,10,10,"#F0BC83");
+        resultado.atencion = Rotulo(metricas,"",-5,-150,410,24,17,"#ECF6F4");
+        Bloque(metricas,"Regla final",0,-181,457,1,"#415B66");
+        resultado.detalle = Rotulo(metricas,"",0,-216,457,47,17,"#B5D2D4");
         simulacro.panelResultados = resultado;
         velo.gameObject.SetActive(false);
     }
 
-    TMP_Text Indicador(Transform padre,float x,string etiqueta)
+    TMP_Text FilaResultado(Transform padre,float y,string etiqueta,out Image nivel)
     {
-        var tarjeta = Bloque(padre,etiqueta,x,12,188,100,"#1D3849");
-        var valor = Rotulo(tarjeta,"—",0,13,158,48,35,"#F0F8FF");
-        Rotulo(tarjeta,etiqueta,0,-27,160,23,16,"#ACCBDA");
+        Rotulo(padre,etiqueta,-94,y+13,267,29,19,"#DFEDEB");
+        var valor = Rotulo(padre,"—",169,y+13,117,33,27,"#F4FBF7",TextAlignmentOptions.Right);
+        Bloque(padre,"Escala",0,y-14,457,4,"#38515D");
+        nivel = BarraHUD(padre,0,y-14,457,"#75DEC2");
         return valor;
     }
 

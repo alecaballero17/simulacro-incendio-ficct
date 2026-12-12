@@ -43,7 +43,9 @@ public sealed class PersonaFicct : MonoBehaviour
         Guiada = true;
         actualizar = 0f;
         Agente.speed = 4.1f;
-        simulacro.Avisar($"{nombreVisible} te sigue. Guíale hasta el patio.");
+        Agente.stoppingDistance = 1.18f + (Agente.avoidancePriority % 3) * .14f;
+        Agente.autoBraking = true;
+        simulacro.Avisar($"{nombreVisible} ya puede caminar. Guíale al patio.");
     }
 
     void Update()
@@ -59,6 +61,7 @@ public sealed class PersonaFicct : MonoBehaviour
         if (simulacro.Emergencia && simulacro.DentroDelPatio(transform.position))
         {
             EnPatio = true;
+            Agente.stoppingDistance = .16f;
             Agente.SetDestination(plazaPatio);
             simulacro.RegistrarLlegada(this);
             return;
@@ -69,7 +72,10 @@ public sealed class PersonaFicct : MonoBehaviour
         if (simulacro.Emergencia)
         {
             if (!necesitaAyuda || Guiada && simulacro.DentroDelPatio(simulacro.Jugador.position))
+            {
+                Agente.stoppingDistance = .16f;
                 Agente.SetDestination(plazaPatio);
+            }
             else if (Guiada && NavMesh.SamplePosition(simulacro.Jugador.position, out var muestra, 1.2f, NavMesh.AllAreas))
                 Agente.SetDestination(muestra.position);
             return;
