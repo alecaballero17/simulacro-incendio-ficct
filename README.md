@@ -1,64 +1,83 @@
+<p align="center">
+  <img src="docs/portada-ficct.png" alt="Simulacro de incendio FICCT, segundo parcial de Programación Gráfica. El Ingeniero Kevin junto al pulsador de alarma.">
+</p>
+
 # Simulacro de incendio FICCT
 
-Parcial de Programación Gráfica. Simulacro de evacuación en primera persona sobre la base de clase de [kenjikv](https://github.com/kenjikv/simulador-evacuacion-unity). La arquitectura representa un edificio docente de cuatro plantas, con aulas, laboratorio, escaleras y patio sur. La distribución se diseñó para el simulacro a partir del enunciado.
+**Segundo parcial de Programación Gráfica · Alejandro Caballero Pereira · FICCT–UAGRM**
+
+Recorre en primera persona los cuatro pisos de la facultad. Activa la alarma, encuentra a Lucía, Mateo y Camila y guíalos hasta el patio cuando el incendio bloquee la salida principal.
+
+**[Descargar para Windows](https://github.com/alecaballero17/simulacro-incendio-ficct/releases/latest/download/Simulacro-FICCT-Windows.zip)** · **[Ver o descargar la demostración (2:10)](https://github.com/alecaballero17/simulacro-incendio-ficct/releases/latest/download/Demostracion-FICCT.mp4)** · **[Abrir en Unity](#abrir-en-unity)**
+
+[Controles](#controles) · [Misiones](#misiones) · [Requisitos del parcial](#requisitos-del-parcial) · [Pruebas](#pruebas)
+
+| Pisos | Estudiantes autónomos | Rescates | Punto de encuentro |
+| :---: | :---: | :---: | :---: |
+| 4 | 24 | 3 | Patio sur |
+
+## Galería
+
+| Ruta de emergencia | Resultado de la evacuación |
+| :---: | :---: |
+| ![Salida sur hacia el patio durante la alarma](docs/salida-sur.jpg) | ![Evacuación completada con 3 rescates y 27 personas en el patio](docs/resultados.jpg) |
 
 ## Jugar en Windows
 
-Extrae toda la carpeta Windows y abre **Simulacro FICCT.exe**. Conserva la carpeta de datos y los demás archivos junto al ejecutable.
+Descarga y extrae el ZIP completo. En la carpeta `Windows`, abre **Simulacro FICCT.exe**. El ejecutable incluye los archivos que necesita y se abre sin instalar Unity.
 
-| Control | Acción |
+### Controles
+
+| Tecla | Acción |
 | --- | --- |
-| WASD o flechas | Caminar |
+| `WASD` o flechas | Caminar |
 | Ratón | Mirar |
-| Mayús izquierda | Correr |
-| C (mantener) | Agacharse. Reduce el daño del humo |
-| E | Usar el pulsador, recoger el extintor, abrir la puerta auxiliar o entregar un botiquín |
+| `Mayús izquierda` | Correr |
+| `C` (mantener) | Agacharse para reducir el daño del humo |
+| `E` | Accionar el pulsador, recoger el extintor, abrir la puerta auxiliar o entregar un botiquín |
 | Clic izquierdo (mantener) | Rociar con el extintor equipado |
-| R | Reiniciar desde la pantalla de resultados |
-| Esc | Salir del ejecutable |
+| `R` | Reiniciar desde el resultado |
+| `Esc` | Salir del ejecutable |
 
 ## Misiones
 
-1. Localiza el **pulsador rojo** en el pasillo de la planta baja y actívalo con E.
-2. Guía a **Lucía** (piso 2, aula sur), **Mateo** (piso 3, laboratorio) y **Camila** (piso 4, aula sur). Acércate, mira a la persona herida y pulsa E para darle un botiquín. Verás la entrega y cómo se incorpora para seguirte a una distancia mayor. El aviso aparece en la parte inferior de la pantalla. El rescate se registra cuando esa persona alcanza el patio.
-3. Evacúa por la **salida de emergencia al sur** después de que los escombros cierren la salida principal al este. En el punto de encuentro, espera a quienes te siguen. Para terminar con éxito debes llegar con los tres rescates antes de perder toda la salud o agotar el tiempo.
-4. El extintor está señalizado cerca del pulsador. Puedes controlar con él el foco pequeño del pasillo. El incendio grande continúa activo y requiere cambiar de ruta.
+1. **Activa la alarma.** Busca el pulsador rojo del pasillo de la planta baja y pulsa **E**.
+2. **Atiende a las tres personas heridas.** Encuentra a **Lucía** (piso 2, aula sur), **Mateo** (piso 3, laboratorio) y **Camila** (piso 4, aula sur). Entrégales un botiquín con **E** para que se incorporen y te sigan.
+3. **Guíalas al patio.** Cuando se cierre la salida este, sigue la señalización de emergencia hacia el sur. Cada rescate se registra al llegar al punto de encuentro. Si el pasillo tiene un fuego pequeño, puedes apagarlo con el extintor señalizado cerca del pulsador.
 
-## Ingeniero Kevin
+> **Ingeniero Kevin.** El gato atigrado de la FICCT pasea por la planta baja, maúlla y evacúa por su cuenta al patio cuando suena la alarma. Su estado aparece durante la partida y en el resultado.
 
-El gato atigrado de la facultad pasea cerca del pulsador de la planta baja. Cuando suena la alarma, va por su cuenta al punto de encuentro con NavMesh. Su estado aparece arriba a la derecha y en los resultados. El maullido es suave y espacial. Se oye al inicio y cuando Kevin empieza a evacuar. Kevin no forma parte del conteo de personas ni de los tres rescates.
+## Requisitos del parcial
 
-## Dónde está implementado cada requisito
-
-| Requisito | Implementación |
+| Requisito | Dónde verlo en el proyecto |
 | --- | --- |
-| Cuatro plantas, aulas, laboratorio, patio, escaleras, colisiones y dos salidas | Escena `Assets/Scenes/FICCT.unity` generada por `Assets/Editor/GeneradorFicct.cs`. Las escaleras tienen peldaños visibles y una superficie continua de colisión. |
-| Primera persona y agachado | `Assets/Scripts/ControladorPrimeraPersona.cs` conserva el CharacterController y amplía altura, cámara y controles. |
-| 24 NPC autónomos y 3 personas que necesitan ayuda | `Assets/Scripts/FICCT/PersonaFicct.cs`, `Assets/Editor/GeneradorFicct.Actores.cs` y `Assets/FICCT/Navegacion.asset`. Lucía permanece desorientada hasta la interacción. |
-| Mascota de la FICCT | `GeneradorFicct.Kevin.cs` modela el gato en 3D. `IngenieroKevin.cs` anima su marcha y coordina la evacuación al patio. |
-| Alarma, primeros auxilios con E y registro de rescate | `InteractorJugador.cs`, `InteraccionFicct.cs` y `SimulacroFicct.cs`. La animación de entrega de botiquín e incorporación está en `AuxilioFicct.cs`. La llegada al patio se registra una vez por persona. |
-| Extintor con rayo y partículas | `SimulacroFicct.cs` calcula el impacto, comprueba obstrucciones y controla la carga. `Fuego.cs` define los focos apagables. |
-| Crecimiento, propagación y humo | `Assets/Scripts/FICCT/Fuego.cs` conserva el prefab de fuego de clase y añade crecimiento, exposición y extinción. `SimulacroFicct.cs` enciende nuevos focos con retrasos por zona. |
-| Cierre y ruta alternativa | `Assets/Scripts/Simulacion/BloqueoRuta.cs` y el grupo **Cierre dinámico** de la escena. Los escombros tienen colisión física y NavMeshObstacle con Carve. |
-| Luces y Shader Graph | `Assets/Materiales/SG_Senal.shadergraph`, `Assets/Scripts/Interaccion/SenalEstado.cs` y `SimulacroFicct.cs`. La emergencia corta las luces normales, activa las de emergencia y actualiza los letreros. |
-| Resultados y reinicio | `SimulacroFicct.cs` y `ResultadosFicct.cs`. El panel muestra tiempo, salud, personas evacuadas, rescates, misiones, fuego controlado y desenlace. |
+| Edificio, cuatro plantas, aulas, laboratorio, escaleras, patio, dos salidas y colisiones | [Escena FICCT](Assets/Scenes/FICCT.unity) · [Generador de la escena](Assets/Editor/GeneradorFicct.cs) |
+| Primera persona y agachado | [Controlador de primera persona](Assets/Scripts/ControladorPrimeraPersona.cs) |
+| NavMesh, actividad previa a la alarma y evacuación | [Comportamiento de los estudiantes](Assets/Scripts/FICCT/PersonaFicct.cs) · [Posiciones y recorridos](Assets/Editor/GeneradorFicct.Actores.cs) |
+| Tres heridos, botiquines, seguimiento, rescates y pulsador de alarma | [Interacción con E](Assets/Scripts/Interaccion/InteractorJugador.cs) · [Primeros auxilios](Assets/Scripts/FICCT/AuxilioFicct.cs) · [Lógica del simulacro](Assets/Scripts/FICCT/SimulacroFicct.cs) |
+| Extintor con raycast y partículas, focos grandes, crecimiento del fuego y daño por humo | [Lógica del simulacro](Assets/Scripts/FICCT/SimulacroFicct.cs) · [Fuego y humo](Assets/Scripts/FICCT/Fuego.cs) |
+| Derrumbe y recálculo de ruta con NavMeshObstacle y Carve | [Bloqueo de ruta](Assets/Scripts/Simulacion/BloqueoRuta.cs) · [Escombros](Assets/Editor/GeneradorFicct.Actores.cs) |
+| Shader Graph e iluminación de emergencia | [Shader Graph de señalización](Assets/Materiales/SG_Senal.shadergraph) · [Estados de los letreros](Assets/Scripts/Interaccion/SenalEstado.cs) · [Cambio de luces con la alarma](Assets/Scripts/FICCT/SimulacroFicct.cs) |
+| Tiempo, personas salvadas, misiones, éxito o fracaso y reinicio | [Panel de resultados](Assets/Scripts/FICCT/ResultadosFicct.cs) · [Lógica del simulacro](Assets/Scripts/FICCT/SimulacroFicct.cs) |
+| Mascota de la facultad | [Evacuación y maullidos de Kevin](Assets/Scripts/FICCT/IngenieroKevin.cs) |
 
-## Abrir y compilar con Unity
+## Abrir en Unity
 
-1. Abre la carpeta en Unity Hub con **Unity 6000.4.9f1**.
-2. Abre `Assets/Scenes/FICCT.unity` y pulsa Play.
-3. Usa **FICCT → Generar escena** para regenerarla o **FICCT → Compilar Windows x64** para obtener el ejecutable Mono en `Entregables/Windows/`. La escena original del docente sigue disponible en `Assets/Scenes/Escenario.unity`.
+Abre el repositorio desde Unity Hub con **Unity 6000.4.9f1**, carga [`FICCT.unity`](Assets/Scenes/FICCT.unity) y pulsa **Play**. La escena original del docente está en [`Escenario.unity`](Assets/Scenes/Escenario.unity).
 
-En modo batch, los métodos son `GeneradorFicct.Generar`, `GeneradorFicct.Compilar` y `GeneradorFicct.GenerarYCompilar`. El ejecutable admite `-ficct-test` para recorrer la partida con el controlador real y validar el resultado, `-ficct-test-fallo` para comprobar la llegada al patio sin rescates y `-ficct-test-seguridad` para recorrer 25 puntos de colisión y pulsar R desde el resultado final. `-ficct-test-mateo` verifica que se pueda entregar el botiquín desde atrás con E y que una pared bloquee el acceso. Los eventos se escriben en el log de Unity.
+Para generar el ejecutable, usa **FICCT → Compilar Windows x64**. El build queda en `Entregables/Windows/`. El menú también incluye **FICCT → Generar escena**.
 
-## Verificación en Windows
+## Pruebas
 
-El ejecutable completó la prueba de éxito con 3 rescates, 27 personas en el patio y un foco apagado. Tras el cierre de la salida este, el recorrido de prueba pasó de 6.0 m a 21.2 m. También se verificó que el incendio grande sigue activo, que agacharse reduce el daño por humo y que llegar al patio sin hacer los rescates muestra el resultado de fracaso.
-
-La prueba de seguridad empujó al jugador contra 25 puntos de paredes, escaleras y perímetro. También pulsó R desde el resultado y comprobó que la escena y los contadores volvieran a su estado inicial. La partida completa verificó los tres botiquines y los tres rescates.
+| Prueba del ejecutable | Verificación |
+| --- | --- |
+| `-ficct-test` | Partida completa con 3 rescates y 27 personas en el patio. Foco pequeño apagado, foco grande activo, daño de humo reducido al agacharse y desvío de la salida este. |
+| `-ficct-test-seguridad` | 25 puntos de colisión. Antes de la alarma se encienden las luces normales y la luz de día. Al sonar, solo quedan encendidas las de emergencia. **R** restaura el estado inicial. |
+| `-ficct-test-mateo` | El botiquín se puede entregar con **E** desde atrás de Mateo. Una pared bloquea la interacción. |
+| `-ficct-test-fallo` | Llegar al patio sin rescatar a los tres muestra el resultado de evacuación incompleta. |
 
 ## Créditos
 
-El tutorial del docente aporta el controlador en primera persona, el sistema de interacción, el bloqueo de ruta, el Shader Graph, la alarma y la escena de clase. Se reutilizaron también el prefab, las partículas, los materiales y el audio del fuego de la copia local de clase. El mobiliario, la arquitectura y los personajes del parcial se generan en el proyecto.
+Proyecto académico construido sobre el [simulador de evacuación del docente](https://github.com/kenjikv/simulador-evacuacion-unity). Se reutilizaron el controlador, la interacción, la alarma, el Shader Graph y recursos del fuego de la base de clase.
 
-El maullido de Kevin se adaptó a mono, con filtro de graves y fundidos, a partir de una grabación CC0 de George Miquilena. [Grabación original](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+El maullido de Kevin se adaptó de una [grabación de George Miquilena](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) publicada bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/).

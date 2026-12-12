@@ -46,7 +46,20 @@ public sealed class PruebasFicct : MonoBehaviour
 
         jugador.Teletransportar(origen);
         yield return null;
+        if (!LucesNormalesActivas())
+        {
+            Fallar("La partida no empezó con las luces normales y la luz de día encendidas.");
+            yield break;
+        }
         simulacro.IniciarEmergencia();
+        var encendidas = Array.FindAll(FindObjectsByType<Light>(), luz => luz.isActiveAndEnabled);
+        if (encendidas.Length != simulacro.lucesEmergencia.Length || simulacro.lucesEmergencia.Length == 0 ||
+            Array.Exists(encendidas, luz => Array.IndexOf(simulacro.lucesEmergencia, luz) < 0))
+        {
+            Fallar("Al sonar la alarma deben quedar encendidas solo las luces de emergencia.");
+            yield break;
+        }
+        Debug.Log($"[FICCT][SEGURIDAD] Luz de día y luces normales apagadas. Solo {encendidas.Length} luces de emergencia encendidas.");
         jugador.Teletransportar(simulacro.patio.position + Vector3.up * .07f);
         float hasta = Time.time + 7.5f;
         while (!simulacro.Terminado && Time.time < hasta) yield return null;
@@ -151,11 +164,17 @@ public sealed class PruebasFicct : MonoBehaviour
         return true;
     }
 
+    bool LucesNormalesActivas() =>
+        simulacro.sol.isActiveAndEnabled &&
+        Array.TrueForAll(simulacro.lucesNormales, luz => luz.isActiveAndEnabled) &&
+        Array.TrueForAll(simulacro.lucesEmergencia, luz => !luz.isActiveAndEnabled);
+
     void SiguientePartida()
     {
         if (simulacro.Emergencia || simulacro.Terminado || simulacro.Tiempo != 0 ||
             simulacro.Atendidas != 0 || simulacro.Rescatadas != 0 || simulacro.Vida != 100 ||
-            simulacro.panelResultados.gameObject.activeSelf || !simulacro.controlador.enabled)
+            simulacro.panelResultados.gameObject.activeSelf || !simulacro.controlador.enabled ||
+            !LucesNormalesActivas())
         {
             Fallar("R abrió la escena, pero alguna variable de partida quedó activa.");
             return;

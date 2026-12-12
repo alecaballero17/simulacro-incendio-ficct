@@ -77,7 +77,7 @@ public sealed class SimulacroFicct : MonoBehaviour
         if (Emergencia || Terminado) return;
         Emergencia = true;
         alarma.Play();
-        sol.intensity *= 0.7f;
+        sol.enabled = false;
         foreach (var luz in lucesNormales) luz.enabled = false;
         foreach (var luz in lucesEmergencia) luz.enabled = true;
         senalPrincipal.MostrarEmergencia("EVACUAR");
