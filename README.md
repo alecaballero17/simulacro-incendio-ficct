@@ -8,7 +8,7 @@
 
 Recorre en primera persona los cuatro pisos de la facultad. Activa la alarma, encuentra a Lucía, Mateo y Camila y guíalos hasta el patio cuando el incendio bloquee la salida principal.
 
-**[Descargar para Windows](https://github.com/alecaballero17/simulacro-incendio-ficct/releases/latest/download/Simulacro-FICCT-Windows.zip)** · **[Ver o descargar la demostración (2:10)](https://github.com/alecaballero17/simulacro-incendio-ficct/releases/latest/download/Demostracion-FICCT.mp4)** · **[Abrir en Unity](#abrir-en-unity)**
+**[Descargar para Windows](https://github.com/alecaballero17/simulacro-incendio-ficct/releases/latest/download/Simulacro-FICCT-Windows.zip)** · **[Ver el video actualizado de la defensa](https://github.com/alecaballero17/simulacro-incendio-ficct/releases/download/v1.0.0/Demostracion-FICCT-Defensa.mp4)** · **[Abrir en Unity](#abrir-en-unity)**
 
 [Controles](#controles) · [Misiones](#misiones) · [Requisitos del parcial](#requisitos-del-parcial) · [Pruebas](#pruebas)
 
